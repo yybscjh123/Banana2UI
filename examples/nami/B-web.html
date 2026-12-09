@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><title>Nami · Setouchi</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f9f9f6;
+      color: #171914;
+      font:
+        18px Arial,
+        sans-serif;
+    }
+    header,
+    nav,
+    section,
+    main,
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    header {
+      padding: 0 46px;
+      height: 83px;
+      border-bottom: 2px solid;
+    }
+    .logo {
+      font-size: 38px;
+      font-weight: bold;
+      letter-spacing: -2px;
+    }
+    nav {
+      gap: 42px;
+      font-size: 16px;
+    }
+    main {
+      align-items: stretch;
+      height: 673px;
+    }
+    aside {
+      width: 340px;
+      border-right: 1px solid #b9bbb5;
+      padding: 43px 39px;
+      position: relative;
+    }
+    h1 {
+      font-size: 84px;
+      line-height: 1;
+      letter-spacing: -5px;
+      margin: 0;
+    }
+    h2 {
+      font-size: 36px;
+      letter-spacing: -2px;
+      margin: 18px 0 32px;
+      line-height: 1.03;
+    }
+    article {
+      flex: 1;
+      padding: 40px 48px;
+    }
+    strong {
+      font-size: 17px;
+    }
+    small {
+      color: #565c56;
+      font-size: 16px;
+    }
+    section {
+      margin-bottom: 48px;
+    }
+    section span {
+      padding: 14px 20px;
+      border: 1px solid #a6a8a5;
+      border-radius: 30px;
+    }
+    button {
+      background: #171914;
+      color: white;
+      font-size: 18px;
+      padding: 17px 21px;
+      border: 0;
+      position: absolute;
+      bottom: 45px;
+      left: 39px;
+      right: 39px;
+      text-align: left;
+    }
+    button span {
+      float: right;
+    }
+    .row {
+      padding: 18px 18px;
+      border-bottom: 1px solid #c4c8bf;
+      display: grid;
+      grid-template-columns: 33% 24% 26% 17%;
+      height: 98px;
+    }
+    .row em {
+      font-size: 44px;
+      letter-spacing: -2px;
+      font-style: normal;
+      font-weight: 600;
+    }
+    .row b {
+      text-align: right;
+    }
+    .row.heading {
+      height: 46px;
+      font-size: 15px;
+      color: #4a5148;
+      border: 0;
+    }
+    .next {
+      background: #ffdd31;
+      border: 0;
+    }
+    .row strong {
+      font-weight: 400;
+    }
+    .note {
+      padding: 18px 0;
+      font-size: 14px;
+      color: #555;
+    }
+    svg {
+      width: 100%;
+      height: 282px;
+    }
+  </style>
+  <header>
+    <div class="logo">Nami ≋</div>
+    <nav><b>Timetable</b><span>Islands</span><span>My tickets</span></nav>
+    <strong>EN　⌄</strong>
+  </header>
+  <main>
+    <aside>
+      <small>Route 01</small>
+      <h2>Uno to Naoshima</h2>
+      <svg viewBox="0 0 240 282">
+        <path
+          d="M0 0H151L99 27 89 56 46 74 29 122 0 129ZM240 169L176 185 142 232 74 282H240Z"
+          fill="#d4ded8"
+        />
+        <path
+          d="M32 124L74 82 112 69 138 20 199 0M19 12L100 11 119 28M238 197L177 211 152 251 114 281"
+          stroke="#fff"
+          fill="none"
+          stroke-width="4"
+        />
+        <path
+          d="M65 52L66 148 181 217"
+          stroke="#171914"
+          stroke-width="3"
+          fill="none"
+          stroke-dasharray="6 5"
+        />
+        <g fill="#ffdd31" stroke="#171914" stroke-width="4">
+          <circle cx="65" cy="52" r="9" />
+          <circle cx="181" cy="217" r="9" />
+        </g>
+        <g font-family="Arial" font-size="16" font-weight="bold">
+          <text x="85" y="57">Uno</text>
+          <text x="64" y="222">Naoshima</text>
+        </g>
+      </svg>
+      <button>Find a ferry <span>↗</span></button>
+    </aside>
+    <article>
+      <section>
+        <h1>Setouchi</h1>
+        <span>‹　 Oct 18　 ›</span>
+      </section>
+      <div class="row heading">
+        <span>Departure</span><span>Arrival</span><span>Vessel</span><b>Boarding</b>
+      </div>
+      <div class="row next"><em>09:22</em><strong>09:42</strong><span>Ferry 01</span><b>Next　↗</b></div>
+      <div class="row"><em>10:05</em><strong>10:25</strong><span>Ferry 03</span><b>Open　↗</b></div>
+      <div class="row"><em>11:15</em><strong>11:35</strong><span>Ferry 02</span><b>Open　↗</b></div>
+      <div class="row"><em>12:50</em><strong>13:10</strong><span>Ferry 01</span><b>Open　↗</b></div>
+      <div class="note">Local time in Japan　 ·　 Sample timetable</div>
+    </article>
+  </main>
+</html>

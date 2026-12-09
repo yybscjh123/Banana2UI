@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width" /><style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font:
+        15px/1.4 'PingFang SC',
+        sans-serif;
+      color: #162e22;
+      background: #faf9f2;
+    }
+    header,
+    nav,
+    .bar,
+    footer,
+    .row,
+    .top,
+    .price,
+    .hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    header,
+    nav {
+      height: 44px;
+      background: white;
+      color: black;
+      padding: 0 24px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    nav {
+      position: relative;
+      justify-content: center;
+      font-size: 17px;
+    }
+    nav span {
+      position: absolute;
+      right: 10px;
+      border: 1px solid #ddd;
+      border-radius: 19px;
+      padding: 3px 11px;
+      font-size: 16px;
+    }
+    main {
+      padding: 16px;
+    }
+    .top {
+      padding: 16px;
+      color: white;
+      background: var(--c);
+      border-radius: 16px;
+    }
+    h2,
+    h3,
+    h1,
+    p {
+      margin: 0;
+    }
+    h2 {
+      font-size: 21px;
+      line-height: 1.3;
+    }
+    h3 {
+      font-size: 16px;
+    }
+    p {
+      font-size: 13px;
+      margin-top: 5px;
+    }
+    small {
+      opacity: 0.72;
+      font-size: 13px;
+    }
+    .bar {
+      margin: 19px 0 12px;
+    }
+    b {
+      font-weight: 650;
+    }
+    svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .price {
+      color: #b63d1f;
+      font: 600 18px Arial;
+    }
+    .add {
+      display: grid;
+      place-content: center;
+      width: 44px;
+      height: 44px;
+    }
+    .add b {
+      display: grid;
+      place-content: center;
+      width: 30px;
+      height: 30px;
+      background: var(--c);
+      border-radius: 50%;
+      color: white;
+      font: 24px Arial;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .card {
+      background: white;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .card .art {
+      height: 112px;
+    }
+    .card h3 {
+      margin: 10px 11px 0;
+    }
+    .card small {
+      float: right;
+      font-weight: 400;
+    }
+    .card .price {
+      padding: 0 6px 2px 10px;
+    }
+    footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 98px;
+      background: white;
+      border-top: 1px solid #e5e6df;
+      padding: 10px 18px 34px;
+    }
+    footer:after {
+      content: '';
+      background: black;
+      position: absolute;
+      bottom: 8px;
+      left: 34%;
+      right: 34%;
+      height: 5px;
+      border-radius: 4px;
+    }
+    footer strong {
+      font-size: 18px;
+    }
+    footer b {
+      background: var(--c);
+      color: white;
+      border-radius: 25px;
+      padding: 13px 28px;
+    }
+    .B {
+      background: white;
+      color: #152642;
+    }
+    .B main {
+      padding: 0;
+    }
+    .B .top {
+      border-radius: 0;
+      padding: 22px;
+    }
+    .list {
+      display: grid;
+      grid-template-columns: 84px 1fr;
+    }
+    .cat {
+      background: #eef3f8;
+      height: 575px;
+      text-align: center;
+      padding: 25px 0;
+      line-height: 55px;
+    }
+    .cat b {
+      display: block;
+      background: white;
+      border-left: 4px solid var(--c);
+      color: var(--c);
+    }
+    section {
+      padding: 0 12px;
+    }
+    .row {
+      gap: 7px;
+      min-height: 108px;
+      border-bottom: 1px solid #efefed;
+    }
+    .row .art {
+      height: 73px;
+      width: 73px;
+      border-radius: 12px;
+    }
+    .row .name {
+      flex: 1;
+    }
+    .row .price {
+      margin-top: 3px;
+    }
+    .row small {
+      display: block;
+    }
+    .B .bar {
+      margin-bottom: 0;
+    }
+    .C {
+      background: #fff7e9;
+      color: #452f1f;
+    }
+    .hero {
+      background: #ffd48b;
+      position: relative;
+      overflow: hidden;
+      margin: 0 -16px;
+      padding: 22px 16px;
+      height: 173px;
+    }
+    .hero h1 {
+      font-size: 29px;
+    }
+    .hero strong {
+      display: block;
+      font: 700 26px Arial;
+      color: #953d0c;
+      margin-top: 11px;
+    }
+    .hero svg {
+      position: absolute;
+      width: 127px;
+      height: 104px;
+      right: 2px;
+      top: 15px;
+      transform: rotate(15deg);
+    }
+    .hero svg:nth-of-type(2) {
+      right: 67px;
+      top: 54px;
+      transform: rotate(-18deg);
+    }
+    .hero svg:nth-of-type(3) {
+      right: 0;
+      top: 61px;
+    }
+    .C .top {
+      padding: 0 0 15px;
+      color: inherit;
+      background: none;
+    }
+    .C .row {
+      min-height: 72px;
+    }
+    .C .row .art {
+      height: 52px;
+      width: 52px;
+    }
+    .C section {
+      background: white;
+      border-radius: 15px;
+    }
+    .C .row .name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .check {
+      color: white;
+      background: var(--c);
+      width: 23px;
+      height: 23px;
+      line-height: 23px;
+      border-radius: 50%;
+      text-align: center;
+    }
+    .C .price {
+      font-size: 16px;
+    }
+    .C footer b {
+      padding: 13px 19px;
+    }
+    .C .bar {
+      margin: 14px 0;
+    }
+  </style>
+  <body class="C" style="--c: #984119">
+    <header>9:41<span>▴▴▴　▰</span></header>
+    <nav>青禾菜场<span>•••　│　⊙</span></nav>
+    <main>
+      <div class="top">
+        <div>
+          <h2>青禾里东门 ›</h2>
+          <p>明日 07:00–10:00 自提</p>
+        </div>
+        <p>今晚 22:00 截单</p>
+      </div>
+      <div class="hero">
+        <div>
+          <h1>明早一篮菜</h1>
+          <p>两人份 · 4 样家常食材</p>
+          <strong>¥16.30</strong>
+        </div>
+        <svg viewBox="0 0 120 100">
+          <ellipse cx="60" cy="83" rx="39" ry="6" fill="#3c261b" opacity=".08" />
+          <path d="M54 85Q1 69 22 48Q6 20 41 29Q49 2 73 22Q109 15 99 47Q114 75 54 85" fill="#68a539" />
+          <path d="M54 85Q21 42 50 37Q69 20 77 47Q109 46 77 75Z" fill="#a1cd4e" />
+          <path
+            d="M60 84L55 51M60 80L83 55M57 82L32 50"
+            stroke="#e2ef91"
+            stroke-width="5"
+            stroke-linecap="round"
+          /></svg
+        ><svg viewBox="0 0 120 100">
+          <ellipse cx="60" cy="83" rx="39" ry="6" fill="#3c261b" opacity=".08" />
+          <ellipse cx="73" cy="57" rx="38" ry="30" fill="#d23b20" />
+          <circle cx="47" cy="52" r="31" fill="#f45932" />
+          <path
+            d="M32 29l13-4 4-10 3 9 17 2-14 4 7 8-14-6-9 7 3-9M57 39l12-6 3-10 4 10 14 1-11 5 5 8-12-6-10 6 4-8"
+            fill="#32653a"
+          />
+          <path
+            d="M26 47q2-7 7-9"
+            stroke="#ffb07a"
+            stroke-width="6"
+            fill="none"
+            stroke-linecap="round"
+          /></svg
+        ><svg viewBox="0 0 120 100">
+          <ellipse cx="60" cy="83" rx="39" ry="6" fill="#3c261b" opacity=".08" />
+          <g fill="#df9956">
+            <ellipse cx="37" cy="51" rx="20" ry="28" transform="rotate(15 37 51)" />
+            <ellipse cx="81" cy="50" rx="20" ry="28" transform="rotate(-18 81 50)" fill="#b87438" />
+            <ellipse cx="60" cy="63" rx="21" ry="26" fill="#f4bc74" />
+            <ellipse cx="53" cy="52" rx="6" ry="9" fill="#ffdaa0" />
+          </g>
+        </svg>
+      </div>
+      <div class="bar">
+        <h2>搭配清单</h2>
+        <small>已选 4 样 · 可取消勾选</small>
+      </div>
+      <section>
+        <div class="row">
+          <div class="check">✓</div>
+          <div class="art" style="background: #fee9d8">
+            <svg viewBox="0 0 120 100">
+              <ellipse cx="60" cy="83" rx="39" ry="6" fill="#3c261b" opacity=".08" />
+              <ellipse cx="73" cy="57" rx="38" ry="30" fill="#d23b20" />
+              <circle cx="47" cy="52" r="31" fill="#f45932" />
+              <path
+                d="M32 29l13-4 4-10 3 9 17 2-14 4 7 8-14-6-9 7 3-9M57 39l12-6 3-10 4 10 14 1-11 5 5 8-12-6-10 6 4-8"
+                fill="#32653a"
+              />
+              <path
+                d="M26 47q2-7 7-9"
+                stroke="#ffb07a"
+                stroke-width="6"
+                fill="none"
+                stroke-linecap="round"
+              />
+            </svg>
+          </div>
+          <div class="name">
+            <h3>沙瓤番茄</h3>
+            <small>500g</small>
+          </div>
+          <div class="price">¥3.80</div>
+        </div>
+        <div class="row">
+          <div class="check">✓</div>
+          <div class="art" style="background: #e8f1d3">
+            <svg viewBox="0 0 120 100">
+              <ellipse cx="60" cy="83" rx="39" ry="6" fill="#3c261b" opacity=".08" />
+              <g transform="rotate(-35 60 50)">
+                <rect x="7" y="27" width="94" height="24" rx="12" fill="#305832" />
+                <rect x="24" y="52" width="91" height="24" rx="12" fill="#478435" />
+                <path
+                  d="M16 34h70M36 58h64"
+                  stroke="#8ab942"
+                  stroke-width="4"
+                  stroke-linecap="round"
+                  stroke-dasharray="7 6"
+                />
+              </g>
+            </svg>
+          </div>
+          <div class="name">
+            <h3>水果黄瓜</h3>
+            <small>500g</small>
+          </div>
+          <div class="price">¥2.50</div>
+        </div>
+        <div class="row">
+          <div class="check">✓</div>
+          <div class="art" style="background: #fff0c9">
+            <svg viewBox="0 0 120 100">
+              <ellipse cx="60" cy="83" rx="39" ry="6" fill="#3c261b" opacity=".08" />
+              <g fill="#df9956">
+                <ellipse cx="37" cy="51" rx="20" ry="28" transform="rotate(15 37 51)" />
+                <ellipse cx="81" cy="50" rx="20" ry="28" transform="rotate(-18 81 50)" fill="#b87438" />
+                <ellipse cx="60" cy="63" rx="21" ry="26" fill="#f4bc74" />
+                <ellipse cx="53" cy="52" rx="6" ry="9" fill="#ffdaa0" />
+              </g>
+            </svg>
+          </div>
+          <div class="name">
+            <h3>散养鸡蛋</h3>
+            <small>6枚</small>
+          </div>
+          <div class="price">¥6.80</div>
+        </div>
+        <div class="row">
+          <div class="check">✓</div>
+          <div class="art" style="background: #e2f0dc">
+            <svg viewBox="0 0 120 100">
+              <ellipse cx="60" cy="83" rx="39" ry="6" fill="#3c261b" opacity=".08" />
+              <path
+                d="M54 85Q1 69 22 48Q6 20 41 29Q49 2 73 22Q109 15 99 47Q114 75 54 85"
+                fill="#68a539"
+              />
+              <path d="M54 85Q21 42 50 37Q69 20 77 47Q109 46 77 75Z" fill="#a1cd4e" />
+              <path
+                d="M60 84L55 51M60 80L83 55M57 82L32 50"
+                stroke="#e2ef91"
+                stroke-width="5"
+                stroke-linecap="round"
+              />
+            </svg>
+          </div>
+          <div class="name">
+            <h3>奶油生菜</h3>
+            <small>300g</small>
+          </div>
+          <div class="price">¥3.20</div>
+        </div>
+      </section>
+    </main>
+    <footer><strong>合计 ¥16.30</strong><b>加入菜篮 · 去结算</b></footer>
+  </body>
+</html>

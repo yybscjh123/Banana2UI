@@ -1,0 +1,32 @@
+{
+  "title": "Nami · 濑户内海渡轮",
+  "target": "web",
+  "brief": "Help a traveler find the next ferry in Setouchi. Single desktop viewport. Fictional timetable and sample routes only.",
+  "copy": "Nami, Setouchi, Oct 18, Uno to Naoshima, Find a ferry",
+  "directions": [
+    {
+      "id": "A",
+      "name": "海岛画报",
+      "layout": "以整幅海岛插画介绍目的地，把航线和日期收在海面上。",
+      "visual": "纸张肌理、暗蓝群山与一轮红日。",
+      "interaction": "从目的地开始，浏览后查船。",
+      "tradeoff": "适合初次到访的旅客，班次要多点一步才出现。"
+    },
+    {
+      "id": "B",
+      "name": "码头时刻表",
+      "layout": "左边固定航线，右边依次列出发船时间与余位。",
+      "visual": "用黑白字级和一条黄色底纹突出最近一班。",
+      "interaction": "先比较时间，再选班次。",
+      "tradeoff": "适合赶时间的乘客，目的地故事退居其次。"
+    },
+    {
+      "id": "C",
+      "name": "临海票窗",
+      "layout": "照片与订票面板并排，选项从上向下排列。",
+      "visual": "蓝调海岸照片与浅色票纸保持清晰边界。",
+      "interaction": "直接调整日期和人数，再查询航班。",
+      "tradeoff": "适合目的地明确的旅客，整屏可比较的班次较少。"
+    }
+  ]
+}

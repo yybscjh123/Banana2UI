@@ -1,0 +1,14 @@
+{
+  "name": "banana2ui",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Turn a brief or screenshot into editable UI layers and front-end code.",
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "node tests/browser.mjs"
+  }
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Banana2UI"
+  short_description: "为网页和微信小程序设计三个可比较的初稿，选定后精修、实现并验收"
+  default_prompt: "用 $banana2ui 为我的项目设计三个方向，等我选定再精修和实现。"
