@@ -14,3 +14,4 @@ jobs:
           node-version: 22
       - run: node --test tests/*.test.mjs
       - run: node scripts/demos.mjs
+      - run: node skills/banana2ui/scripts/assets.mjs verify examples/produce/tomato.png

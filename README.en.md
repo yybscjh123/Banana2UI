@@ -6,6 +6,16 @@ One conversational Agent Skill for websites and WeChat Mini Programs. The agent 
 
 ![Three design directions for a fictional ferry service](docs/web.png)
 
+## New in v0.2
+
+Use native image tools in Codex or Antigravity. Codex can also call the local Antigravity CLI for a screen or standalone PNG. The agent explores six ideas, renders three, waits for a choice, and checks two refinement passes. Project feedback stays scoped to sibling rounds. Google API calls are optional and may incur charges.
+
+[Try the interactive example](https://yybscjh123.github.io/Banana2UI/produce/) · [Asset workflow](skills/banana2ui/references/assets.md) · [Design sources and decisions](docs/design-sources.md)
+
+![A transparent product illustration with live web controls](docs/produce.png)
+
+The tomato was generated with the native Codex image tool. Change its background or quantity in the demo. The asset helper decodes actual alpha values in Chromium and produces a manifest and light, dark and warm background previews. The optional Gemini API route supports transparent creation, extraction, edits and registered layers. The Antigravity CLI bridge requests an image once and checks the result. Its backend model may be undisclosed.
+
 ## Install
 
 ```sh
@@ -23,6 +33,8 @@ The agent can use the Google Gemini API with Nano Banana 3, the Antigravity CLI,
 ```sh
 node skills/banana2ui/scripts/banana.mjs present examples/nami
 node skills/banana2ui/scripts/banana.mjs context examples/nami
+node skills/banana2ui/scripts/banana.mjs doctor
+node skills/banana2ui/scripts/assets.mjs verify examples/produce/tomato.png
 node --test tests/*.test.mjs
 ```
 

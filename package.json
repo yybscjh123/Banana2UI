@@ -1,14 +1,17 @@
 {
   "name": "banana2ui",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "Turn a brief or screenshot into editable UI layers and front-end code.",
+  "description": "One conversational design skill for Codex and Antigravity, from six concepts to three visual drafts and reusable transparent assets.",
   "license": "MIT",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "start": "node server.mjs",
     "test": "node --test tests/*.test.mjs",
-    "test:browser": "node tests/browser.mjs"
+    "test:browser": "node tests/browser.mjs",
+    "test:assets": "node tests/assets-browser.mjs"
   }
 }

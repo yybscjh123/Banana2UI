@@ -18,6 +18,18 @@ One Agent Skill for websites and WeChat Mini Programs. Compare three visual dire
 
 你可以一直留在聊天窗口。选稿前，Agent 只处理草稿。选定后，它会根据你的委托精修，或进入现有项目写代码、检查实际渲染。浏览图片不会自动批准方案。
 
+## v0.2 · Codex 和 Antigravity 共用
+
+- **先想六种，只画三种。** Agent 先读业务、已有品牌与上轮选择，构思六张卡，选三张做成真实初稿。每稿看图检查，等你决定后再精修两轮。跨项目不共享客户反馈。
+- **默认使用当前 Agent 的内置生图。** Codex 也能通过本机 `agy` 调用 Antigravity 生成整稿或透明素材。需要精确指定模型、透明参数或分层时，可显式启用 Google API。普通使用无需单独购买 API 密钥。
+- **把插画做成可复用的素材。** 单个商品可独立换底、换排版，文字与按钮仍然能改、能点。脚本实际解码像素，检查透明度、裁切边界与体积，输出三种底色的预览和素材清单。
+
+[试试透明素材换底与加购](https://yybscjh123.github.io/Banana2UI/produce/) · [素材工作流](skills/banana2ui/references/assets.md) · [设计方法与参考取舍](docs/design-sources.md)
+
+![青禾菜场可交互商品示例，番茄是独立透明图，名称、价格、数量和操作由网页实现](docs/produce.png)
+
+这张示例图由 Codex 内置生图工具生成。示例只在本页模拟加购，不提交订单。打开页面，可以切换番茄背后的三种底色。
+
 ## 安装一个 Skill
 
 把下面这句话发给能操作本地文件的 Agent。
@@ -40,8 +52,11 @@ npx skills add yybscjh123/Banana2UI --skill banana2ui
 
 辅助脚本需要 Node.js 22+，没有 npm 运行时依赖。纯对话模式可使用 Agent 已有的生图和预览工具。无需启动网页服务或配置 MCP。
 
+升级时用同一份新版本替换原安装目录中的 Skill 文件。两个客户端可共享同一路径，也可以分别安装。运行 `node skills/banana2ui/scripts/banana.mjs doctor` 可检查本机工具。内置生图是否可用取决于当前会话和账号，CLI 可用也不保证还有生成额度。
+
 ## 和 Agent 怎么说
 
+- **单独做素材**　“用反重力给这页做一个透明商品主图，检查深浅底边缘，价格和加购按钮用真实组件。”
 - **做网站**　“用 $banana2ui 为一家渡轮公司设计查班次的首页。先让我看三稿。”
 - **同时做两端**　“官网和微信小程序一起做。内容一致，分别考虑桌面操作和单手使用。”
 - **保留已有品牌**　“不要换品牌色。三稿分别探索不同的信息结构和入口。”
@@ -52,19 +67,20 @@ npx skills add yybscjh123/Banana2UI --skill banana2ui
 
 ## 三稿有什么区别
 
-Agent 固定同一组用户任务、内容和视口，改变信息顺序、构图、视觉素材和操作路径。只换颜色的方案会被要求重新构思。脚本能检查明显重复、缺图和比例，最终的可读性与差异仍需 Agent 看图判断。
+[选稿方法](skills/banana2ui/references/art-direction.md)会从专业构思、实际参考与跨界尝试各探索两个方向。Agent 固定同一组用户任务、内容和视口，改变信息顺序、构图、视觉素材和操作路径。只换颜色的方案会被要求重新构思。脚本能检查明显重复、缺图和比例，最终的可读性与差异仍需 Agent 看图判断。
 
 | 环境 | 可以怎样出图 |
 | --- | --- |
+| Codex 或 Antigravity | 优先调用会话内置生图工具，按实际能力出图与验收 |
 | 已配置 Google API | 使用 `gemini-nano-banana-3` 生成初稿，选稿后可带参考图局部精修 |
 | 已登录 Antigravity CLI | 通过 `agy` 调用内置生图工具，具体模型由运行环境决定 |
 | 无密钥或额度不足 | 分别编写本地 HTML/CSS 原型，用 Chromium 截图，继续同一选稿流程 |
 
-只在允许的服务与预算内调用模型。单端完整初稿会请求三次，双端六次。单张补稿和基于原稿的精修可分别执行。云端会收到提示词，精修还会发送选中图片。请先移除敏感信息。密钥由本机环境变量提供，切勿写入项目。
+只在允许的服务与预算内调用模型。使用逐张整屏 render 时单端三次，双端六次。单独生成一个物件再用代码排版，可以跨稿和跨端复用。单张补稿和基于原稿的精修可分别执行。云端会收到提示词，精修还会发送选中图片。请先移除敏感信息。密钥由本机环境变量提供，切勿写入项目。
 
 ## 工作原理
 
-`brief.json` 记录任务和三种构思。Agent 运行 `present` 取得可直接附在对话中的图片路径。你明确选择后，`approve` 才会写入 `decision.json`。换一个 Agent 时，`context` 能读回所选设计、意见和参考图。脚本会核对文件指纹，避免误用已被替换的草稿。它不具备人类身份认证能力，Agent 仍须遵守用户的实际选择。
+`DESIGN.md` 先写约束，`exploration.json` 放六张候选卡，`brief.json` 记录任务与入选三稿。`compare` 提醒检查结构相近的画面，`check` 绑定复查笔记与截图。Agent 运行 `present` 取得可直接附在对话中的图片路径。你明确选择后，`approve` 才会写入 `decision.json`。换一个 Agent 时，`context` 能读回所选设计、意见和参考图。脚本会核对文件指纹，避免误用已被替换的草稿。它不具备人类身份认证能力，Agent 仍须遵守用户的实际选择。
 
 想看看内部流程，可以在仓库根目录用已有示例做一次不联网的演练。
 
@@ -84,8 +100,8 @@ node "$B" board examples/market
 [Studio](https://yybscjh123.github.io/Banana2UI/) 用于手动检查切片、图层、截图误差和代码导出。它独立于 Skill，日常对话无需打开。[运行说明与限制](docs/studio.md)
 
 - 网页示例 A 和 C 为 Antigravity 实际生成的原图，未返回确切图像模型。B 和三份小程序示例均为原创 HTML/CSS 渲染。示例时刻、菜价与服务均为虚构。
-- 首版验证了真实 Chromium 预览、选稿与跨进程恢复、代码导出和本地差异分析。Google API 使用模拟回复做契约测试，未用付费密钥验证。微信示例为浏览器视觉原型，未经过微信真机验收。
-- 运行 `node --test tests/*.test.mjs` 执行离线测试。可选的 `node tests/browser.mjs` 需要 Playwright、本机 Chrome 和 unzip。
+- 已验证真实透明 PNG 合成、三种背景切换、数量与价格联动、六选三及复核记录。另验证了真实 Chromium 预览、选稿与跨进程恢复、代码导出和本地差异分析。Google API 使用模拟回复做契约测试，未用付费密钥验证。微信示例为浏览器视觉原型，未经过微信真机验收。
+- 运行 `node --test tests/*.test.mjs` 执行离线测试。可选的 `node tests/assets-browser.mjs` 和 `node tests/browser.mjs` 需要 Playwright、本机 Chrome 和 unzip。
 
 ## 许可
 

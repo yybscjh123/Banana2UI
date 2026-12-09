@@ -15,15 +15,8 @@ if (
   ![w, h].every((n) => Number.isInteger(+n) && +n >= 300 && +n <= 4096)
 )
   throw Error('capture.mjs input.html output.png width height')
-const browser = [
-  process.env.CHROME_PATH,
-  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-  '/usr/bin/google-chrome',
-  '/usr/bin/chromium',
-  '/usr/bin/chromium-browser',
-  join(process.env.PROGRAMFILES || '', 'Google/Chrome/Application/chrome.exe'),
-].find((p) => p && existsSync(p))
-if (!browser) throw Error('Set CHROME_PATH to a Chromium executable.')
+import { browser as findBrowser } from './pixels.mjs'
+const browser = findBrowser()
 const dir = mkdtempSync(join(tmpdir(), 'banana2ui-shot-'))
 try {
   const dest = join(dir, 'draft.png')
