@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>红熟番茄 · 青禾菜场</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f6f2e7;
+      color: #183b2c;
+      font:
+        16px/1.55 -apple-system,
+        BlinkMacSystemFont,
+        'PingFang SC',
+        sans-serif;
+    }
+    main {
+      max-width: 1200px;
+      margin: auto;
+      padding: 0 5vw 3vw;
+    }
+    header,
+    footer,
+    .order,
+    .counter,
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    header {
+      padding: 24px 0;
+      border-bottom: 1px solid #183b2c;
+    }
+    header b {
+      font-family: serif;
+      font-size: 24px;
+      letter-spacing: 0.12em;
+    }
+    header span {
+      font-size: 14px;
+    }
+    article {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      align-items: center;
+      gap: 7%;
+      padding: 52px 0;
+    }
+    figure {
+      display: grid;
+      place-items: center;
+      margin: 0;
+      aspect-ratio: 1;
+      background: #e7deb3;
+      border-radius: 52% 48% 47% 53%/48% 56% 44% 52%;
+    }
+    img {
+      width: 96%;
+      height: auto;
+    }
+    h1 {
+      font:
+        700 clamp(40px, 5vw, 70px) / 1.16 'Songti SC',
+        serif;
+      letter-spacing: -0.04em;
+      margin: 18px 0;
+    }
+    p {
+      margin: 0 0 24px;
+    }
+    strong {
+      font-size: 32px;
+      letter-spacing: -0.025em;
+    }
+    small {
+      font-size: 15px;
+    }
+    section > span {
+      font-size: 14px;
+      color: #723e21;
+      font-weight: 600;
+    }
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: 0;
+      cursor: pointer;
+      min-height: 46px;
+      min-width: 46px;
+    }
+    button:focus-visible {
+      outline: 3px solid #c75119;
+      outline-offset: 4px;
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+    .order {
+      border-top: 1px solid #acb5a7;
+      padding: 22px 0 20px;
+    }
+    .counter {
+      border: 1px solid;
+      border-radius: 99px;
+      gap: 4px;
+    }
+    .counter button {
+      font-size: 22px;
+    }
+    #add {
+      background: #173d2f;
+      color: white;
+      border-radius: 4px;
+      width: 100%;
+      padding: 15px;
+      font-weight: 600;
+    }
+    #status {
+      display: block;
+      padding-top: 10px;
+      min-height: 40px;
+      font-size: 14px;
+    }
+    footer {
+      border-top: 1px solid #acb5a7;
+      padding: 16px 0;
+      font-size: 14px;
+    }
+    nav {
+      gap: 4px;
+    }
+    nav button {
+      display: grid;
+      place-items: center;
+    }
+    nav button:before {
+      content: '';
+      display: block;
+      width: 25px;
+      height: 25px;
+      border-radius: 50%;
+      background: var(--c);
+      border: 1px solid #183b2c44;
+    }
+    nav button[aria-pressed='true']:before {
+      outline: 1.5px solid #183b2c;
+      outline-offset: 4px;
+    }
+    @media (max-width: 700px) {
+      main {
+        padding: 0 6vw;
+      }
+      article {
+        grid-template-columns: 1fr;
+        gap: 18px;
+        padding: 24px 0 4px;
+      }
+      figure {
+        width: min(64vw, 280px);
+        margin: auto;
+      }
+      header {
+        padding: 14px 0;
+      }
+      header b {
+        font-size: 20px;
+      }
+      h1 {
+        margin: 8px 0 12px;
+      }
+      p {
+        margin-bottom: 15px;
+      }
+      .order {
+        padding: 14px 0;
+      }
+      footer {
+        flex-wrap: wrap;
+        gap: 0;
+      }
+    }
+  </style>
+  <main>
+    <header><b>青禾菜场</b><span>明早自提　07:00–10:00</span></header>
+    <article>
+      <figure>
+        <img src="tomato.png" width="1254" height="1254" alt="带着青绿萼片的红色沙瓤番茄插画" />
+      </figure>
+      <section>
+        <span>本周鲜蔬　/　青禾里东门</span>
+        <h1>沙瓤番茄</h1>
+        <p>果肉厚，汁水足。切开撒一点盐，或留到明早，和鸡蛋一起炒。</p>
+        <div class="order">
+          <div><strong>¥3.80</strong> <small>/ 500g</small></div>
+          <div class="counter">
+            <button id="less" disabled aria-label="减少一份">−</button><output id="count">1</output
+            ><button id="more" aria-label="增加一份">+</button>
+          </div>
+        </div>
+        <button id="add">加入菜篮　¥3.80</button>
+        <output id="status" aria-live="polite">今晚 22:00 截单</output>
+      </section>
+    </article>
+    <footer>
+      <span>同一张透明图，试试换底色</span>
+      <nav aria-label="图片底色">
+        <button style="--c: #e7deb3" aria-pressed="true" aria-label="麦黄"></button
+        ><button style="--c: #173d2f" aria-pressed="false" aria-label="松绿"></button
+        ><button style="--c: #e2ebf7" aria-pressed="false" aria-label="雾蓝"></button>
+      </nav>
+      <span>示例商品，仅本页演示</span>
+    </footer>
+  </main>
+  <script>
+    const get = (id) => document.getElementById(id)
+    let n = 1,
+      cart = 0
+    function update(delta) {
+      n = Math.min(20, Math.max(1, n + delta))
+      get('less').disabled = n === 1
+      get('more').disabled = n === 20
+      get('count').textContent = n
+      get('add').textContent = '加入菜篮　¥' + ((380 * n) / 100).toFixed(2)
+    }
+    get('less').onclick = () => update(-1)
+    get('more').onclick = () => update(1)
+    get('add').onclick = () => {
+      cart += n
+      get('status').textContent =
+        '菜篮里有 ' + cart + ' 份番茄，共 ¥' + ((380 * cart) / 100).toFixed(2)
+    }
+    const swatches = document.querySelectorAll('nav button')
+    for (const button of swatches)
+      button.onclick = () => {
+        for (const el of swatches) el.setAttribute('aria-pressed', String(el === button))
+        document.querySelector('figure').style.background = button.style.getPropertyValue('--c')
+      }
+  </script>
+</html>
