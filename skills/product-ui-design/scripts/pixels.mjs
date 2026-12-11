@@ -116,8 +116,18 @@ function sample(img) {
     edges,
   }
 }
-export function measure(files) {
+export function measure(files, operation = 'inspect') {
   const pics = files.map(picture)
+  if (!['inspect', 'stack', 'mask', 'diff'].includes(operation))
+    throw Error('Invalid pixel operation')
+  const examine =
+    operation === 'inspect'
+      ? 'Array.from(document.images,' + sample.toString() + ')'
+      : '(' +
+        comparePixels.toString() +
+        ')(Array.from(document.images),' +
+        JSON.stringify(operation) +
+        ')'
   const dir = mkdtempSync(join(tmpdir(), 'b2-pixels-'))
   try {
     const page = join(dir, 'index.html')
@@ -125,9 +135,9 @@ export function measure(files) {
       page,
       '<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; script-src \'unsafe-inline\'"><body>' +
         pics.map((p) => '<img src="' + p.src + '">').join('') +
-        '<script>window.onload=()=>{try{document.body.textContent=JSON.stringify(Array.from(document.images,' +
-        sample.toString() +
-        '))}catch(e){document.body.textContent="failed"}}</script>',
+        '<script>window.onload=()=>{try{document.body.textContent=JSON.stringify(' +
+        examine +
+        ')}catch(e){document.body.textContent=JSON.stringify([{error:e.message}])}}</script>',
     )
     const r = spawnSync(
       browser(),
@@ -149,6 +159,8 @@ export function measure(files) {
         'Chromium could not decode these images. Check dimensions, file contents and browser.',
       )
     const rows = JSON.parse(data)
+    if (rows[0]?.error) throw Error(rows[0].error)
+    if (operation !== 'inspect') return rows[0]
     const pairs = []
     for (const [i, a] of rows.entries())
       for (let j = 0; j < i; j++) {
@@ -189,4 +201,101 @@ export function checkLayers(images, layers = false) {
     } else if (!row.bounds || row.empty < Math.ceil(row.width * row.height * 0.001))
       throw Error('No usable transparency or foreground: ' + row.file)
   }
+}
+
+// Runs in the same offline decoder. Compare every pixel on the returned canvas.
+function comparePixels(images, op) {
+  const [base, second, result] = images
+  const w = second.naturalWidth,
+    h = second.naturalHeight
+  if (
+    images.some(
+      (i) =>
+        !i.naturalWidth ||
+        !i.naturalHeight ||
+        i.naturalWidth * i.naturalHeight > 20000000 ||
+        Math.max(i.naturalWidth, i.naturalHeight) > 8192,
+    )
+  )
+    throw Error('Invalid or excessive dimensions')
+  const resized = base.naturalWidth !== w || base.naturalHeight !== h
+  if (
+    images.slice(1).some((i) => i.naturalWidth !== w || i.naturalHeight !== h) ||
+    (op !== 'stack' && resized)
+  )
+    throw Error('Mismatched dimensions')
+  if (op === 'stack' && Math.abs(base.naturalWidth / base.naturalHeight / (w / h) - 1) > 0.035)
+    throw Error('Incompatible source aspect ratio')
+  const canvas = document.createElement('canvas')
+  canvas.width = w
+  canvas.height = h
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })
+  function render(list) {
+    ctx.clearRect(0, 0, w, h)
+    for (const image of list) ctx.drawImage(image, 0, 0, w, h)
+    return ctx.getImageData(0, 0, w, h).data
+  }
+  let mask,
+    editable = 0
+  if (op !== 'stack') {
+    if (w < 512 || h < 512 || w * h > 2048 * 2048 || Math.max(w / h, h / w) > 8)
+      throw Error('Use a base of at least 512 per side and at most 4 MiPixels')
+    mask = render([second])
+    for (let i = 0; i < mask.length; i += 4) {
+      if (
+        mask[i + 3] !== 255 ||
+        mask[i] !== mask[i + 1] ||
+        mask[i] !== mask[i + 2] ||
+        (mask[i] !== 0 && mask[i] !== 255)
+      )
+        throw Error('Use a pure black and white opaque mask')
+      if (mask[i] === 255) editable++
+    }
+    if (!editable || editable === w * h)
+      throw Error('Mask must contain editable and protected pixels')
+    if (op === 'mask') return [{ width: w, height: h, editable, protected: w * h - editable }]
+  }
+  const before = render([base]),
+    after = render(mask ? [result] : images.slice(1))
+  let changed = 0,
+    visible = 0,
+    inside = 0,
+    maxDelta = 0,
+    x0 = w,
+    y0 = h,
+    x1 = -1,
+    y1 = -1
+  for (let i = 0; i < before.length; i += 4) {
+    let delta = 0
+    for (let j = 0; j < 4; j++) delta = Math.max(delta, Math.abs(before[i + j] - after[i + j]))
+    if (!delta) continue
+    if (mask && mask[i]) {
+      inside++
+      continue
+    }
+    changed++
+    maxDelta = Math.max(maxDelta, delta)
+    if (delta <= 10) continue
+    visible++
+    const x = (i / 4) % w,
+      y = Math.floor(i / 4 / w)
+    x0 = Math.min(x0, x)
+    x1 = Math.max(x1, x)
+    y0 = Math.min(y0, y)
+    y1 = Math.max(y1, y)
+  }
+  return [
+    {
+      width: w,
+      height: h,
+      resized,
+      compared: w * h - editable,
+      changed,
+      maxDelta,
+      over10: visible,
+      boundsOver10: visible ? [x0, y0, x1 + 1, y1 + 1] : null,
+      ...(mask ? { scope: 'protected', editable, changedInside: inside } : { scope: 'composite' }),
+      review: 'Inspect against source at final size. Pixel counts are diagnostic only.',
+    },
+  ]
 }

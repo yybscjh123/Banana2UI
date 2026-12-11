@@ -3,12 +3,12 @@ import { execFileSync } from 'node:child_process'
 import { readFileSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { measure } from '../skills/banana2ui/scripts/pixels.mjs'
+import { measure } from '../skills/product-ui-design/scripts/pixels.mjs'
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright')
 const dir = mkdtempSync(join(tmpdir(), 'b2-asset-'))
 const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'chrome' })
 const run = (...args) =>
-  execFileSync(process.execPath, ['skills/banana2ui/scripts/assets.mjs', ...args], {
+  execFileSync(process.execPath, ['skills/product-ui-design/scripts/assets.mjs', ...args], {
     encoding: 'utf8',
     stdio: 'pipe',
   })
@@ -22,7 +22,7 @@ try {
   assert.equal(same.pairs[0].edgeSimilarity, 1)
   const page = await browser.newPage()
   await page.goto(new URL('../examples/produce/index.html', import.meta.url).href)
-  const probe = readFileSync('skills/banana2ui/scripts/probe.js', 'utf8')
+  const probe = readFileSync('skills/product-ui-design/scripts/probe.js', 'utf8')
   for (const width of [1200, 768, 390, 320]) {
     await page.setViewportSize({ width, height: 840 })
     const report = await page.evaluate(probe)
@@ -43,6 +43,21 @@ try {
   const report = await page.evaluate(probe)
   assert.ok(report.warnings.some((x) => x.issue.includes('contrast')))
   assert.ok(report.warnings.some((x) => x.issue.includes('alt')))
+  await page.setContent(`
+    <body style="background:white">
+      <div style="background:rgba(0,0,0,.1)">
+        <p id="faint" style="color:rgba(0,0,0,.25)">Faint</p>
+      </div>
+      <p id="layered" style="background:linear-gradient(white,gray)">Needs review</p>
+      <button style="width:90px;height:50px" id="covered">Covered</button>
+      <div style="position:absolute;inset:0;background:transparent"></div>
+    </body>
+  `)
+  const composite = await page.evaluate(probe)
+  assert.ok(composite.warnings.some((x) => x.id === 'faint' && x.issue.includes('contrast')))
+  assert.ok(composite.warnings.some((x) => x.id === 'covered' && x.issue.includes('covered')))
+  assert.equal(composite.contrast.needsReview, 1)
+  assert.ok(!composite.warnings.some((x) => x.id === 'layered' && x.issue.includes('contrast')))
   console.log(
     'Asset import, rejection, edge comparison, responsive demo, interaction and probe passed.',
   )

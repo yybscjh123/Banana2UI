@@ -1,10 +1,8 @@
 # Banana2UI
 
-**只和 AI 对话，就能为网站和微信小程序看三稿、选方向、做精修。**
+**为网页、微信小程序和 App 做界面设计、素材、原型与实现验收。**
 
-One Agent Skill for websites and WeChat Mini Programs. Compare three visual directions in chat, pick one, then refine and build.
-
-[English](README.en.md) · [安装包](https://github.com/yybscjh123/Banana2UI/releases/latest) · [网页三稿](https://yybscjh123.github.io/Banana2UI/review.html) · [小程序三稿](https://yybscjh123.github.io/Banana2UI/market.html) · [Skill 源码](skills/banana2ui/SKILL.md)
+[English](README.en.md) · [最新版安装包](https://github.com/yybscjh123/Banana2UI/releases/latest) · [Skill 源码](skills/product-ui-design/SKILL.md) · [网页三稿](https://yybscjh123.github.io/Banana2UI/review.html) · [小程序三稿](https://yybscjh123.github.io/Banana2UI/market.html)
 
 > **你**　给社区菜市场做个微信小程序首页。用户晚上选菜，第二天早上自提。
 >
@@ -18,15 +16,17 @@ One Agent Skill for websites and WeChat Mini Programs. Compare three visual dire
 
 你可以一直留在聊天窗口。选稿前，Agent 只处理草稿。选定后，它会根据你的委托精修，或进入现有项目写代码、检查实际渲染。浏览图片不会自动批准方案。
 
-## v0.2 · Codex 和 Antigravity 共用
+## v0.3 · 同一套设计方法，适配三个端
 
-- **先想六种，只画三种。** Agent 先读业务、已有品牌与上轮选择，构思六张卡，选三张做成真实初稿。每稿看图检查，等你决定后再精修两轮。跨项目不共享客户反馈。
-- **默认使用当前 Agent 的内置生图。** Codex 也能通过本机 `agy` 调用 Antigravity 生成整稿或透明素材。需要精确指定模型、透明参数或分层时，可显式启用 Google API。普通使用无需单独购买 API 密钥。
-- **把插画做成可复用的素材。** 单个商品可独立换底、换排版，文字与按钮仍然能改、能点。脚本实际解码像素，检查透明度、裁切边界与体积，输出三种底色的预览和素材清单。
+- **方向待定时先想六种，只画三种。** Agent 先读真实任务、业务差异和上轮选择。已有方向或只需局部修改时直接进入对应工作。
+- **共用品牌和素材，各端落地。** 网页检查响应式与键盘，小程序检查微信入口和导航，App 检查系统栏、返回、键盘和设备运行。可按任意组合出稿并选定同一个方向。
+- **素材可分层、对位和复用。** 先定母版，再提取可编辑的独立资产。按任务选择现有素材、本地原型或图像工具；本地检查能读取 Alpha、尺寸与偏移。
 
-[试试透明素材换底与加购](https://yybscjh123.github.io/Banana2UI/produce/) · [素材工作流](skills/banana2ui/references/assets.md) · [设计方法与参考取舍](docs/design-sources.md)
+[试试透明素材换底与加购](https://yybscjh123.github.io/Banana2UI/produce/) · [素材工作流](skills/product-ui-design/references/assets.md) · [设计方法与参考取舍](docs/design-sources.md)
 
 ![青禾菜场可交互商品示例，番茄是独立透明图，名称、价格、数量和操作由网页实现](docs/produce.png)
+
+Nano Banana 3 可用多张参考锁定主体和构图，并按需生成透明图、做蒙版编辑、导出分层活字 SVG。图层叠回母版后能查实际偏移，图源不同也可用本地工具检查。 [Nano Banana 3 工作流与实测来源](docs/banana-3-research.md)
 
 这张示例图由 Codex 内置生图工具生成。示例只在本页模拟加购，不提交订单。打开页面，可以切换番茄背后的三种底色。
 
@@ -34,31 +34,26 @@ One Agent Skill for websites and WeChat Mini Programs. Compare three visual dire
 
 把下面这句话发给能操作本地文件的 Agent。
 
-> 请从 https://github.com/yybscjh123/Banana2UI 安装 skills/banana2ui，保留其中的 scripts、references 和 agents 目录。检查 Node.js 22+ 是否可用，不修改我已有的其他技能。
+> 把本仓库的 skills/product-ui-design 安装为我的 Agent Skill，保留其中的 scripts、references 和 agents 目录。检查 Node.js 22+ 是否可用。
 
-也可以使用 Skills CLI。
-
-```sh
-npx skills add yybscjh123/Banana2UI --skill banana2ui
-```
-
-手动安装时，解压 [Release 中的独立 Skill 包](https://github.com/yybscjh123/Banana2UI/releases/latest)，将整个 `banana2ui` 文件夹放入对应位置。重新打开 Agent 会话以刷新技能列表。
+手动安装时，把整个 [product-ui-design 文件夹](skills/product-ui-design) 复制到对应位置。重新打开 Agent 会话以刷新技能列表。
 
 | 使用位置 | 文件路径 |
 | --- | --- |
-| Codex 用户级 | `~/.agents/skills/banana2ui/SKILL.md` |
-| Antigravity App 与 CLI 用户级 | `~/.gemini/config/skills/banana2ui/SKILL.md` |
-| 支持 Agent Skills 的项目 | `.agents/skills/banana2ui/SKILL.md` |
+| Codex 用户级 | `~/.agents/skills/product-ui-design/SKILL.md` |
+| Antigravity App 与 CLI 用户级 | `~/.gemini/config/skills/product-ui-design/SKILL.md` |
+| 支持 Agent Skills 的项目 | `.agents/skills/product-ui-design/SKILL.md` |
 
 辅助脚本需要 Node.js 22+，没有 npm 运行时依赖。纯对话模式可使用 Agent 已有的生图和预览工具。无需启动网页服务或配置 MCP。
 
-升级时用同一份新版本替换原安装目录中的 Skill 文件。两个客户端可共享同一路径，也可以分别安装。运行 `node skills/banana2ui/scripts/banana.mjs doctor` 可检查本机工具。内置生图是否可用取决于当前会话和账号，CLI 可用也不保证还有生成额度。
+原 `banana2ui` 安装可迁移到新目录 `product-ui-design`，并更新指向旧目录的链接。已保存的 `brief.json`、选稿和复核记录继续可读。运行 `node skills/product-ui-design/scripts/workflow.mjs doctor` 可检查本机工具。
 
 ## 和 Agent 怎么说
 
 - **单独做素材**　“用反重力给这页做一个透明商品主图，检查深浅底边缘，价格和加购按钮用真实组件。”
-- **做网站**　“用 $banana2ui 为一家渡轮公司设计查班次的首页。先让我看三稿。”
-- **同时做两端**　“官网和微信小程序一起做。内容一致，分别考虑桌面操作和单手使用。”
+- **做网站**　“用 $product-ui-design 为一家渡轮公司设计查班次的首页。先让我看三稿。”
+- **做 App**　“用 $product-ui-design 设计预约 App。保留现有底栏，重点做时间选择、确认和改期。给我看手势返回和键盘弹起的状态。”
+- **同时做多个端**　“官网、微信小程序和 App 共用品牌与文案。分别优化网页的查找、小程序的分享落地和 App 的回访。”
 - **保留已有品牌**　“不要换品牌色。三稿分别探索不同的信息结构和入口。”
 - **接着上次做**　“接着昨天选的 C，把预约按钮上移，其他内容不动。给我前后对比。”
 - **需要交付代码**　“按定稿接入现有 Vue 项目，检查手机端、键盘操作和空态。”
@@ -67,7 +62,7 @@ npx skills add yybscjh123/Banana2UI --skill banana2ui
 
 ## 三稿有什么区别
 
-[选稿方法](skills/banana2ui/references/art-direction.md)会从专业构思、实际参考与跨界尝试各探索两个方向。Agent 固定同一组用户任务、内容和视口，改变信息顺序、构图、视觉素材和操作路径。只换颜色的方案会被要求重新构思。脚本能检查明显重复、缺图和比例，最终的可读性与差异仍需 Agent 看图判断。
+[选稿方法](skills/product-ui-design/references/art-direction.md)会从专业构思、实际参考与跨界尝试各探索两个方向。按信息组织、视觉主次和主要操作筛掉雷同构思。Agent 固定同一组用户任务、内容和视口，改变信息顺序、构图、视觉素材和操作路径。只换颜色的方案会被要求重新构思。脚本能检查明显重复、缺图和比例，最终的可读性与差异仍需 Agent 看图判断。
 
 | 环境 | 可以怎样出图 |
 | --- | --- |
@@ -76,7 +71,7 @@ npx skills add yybscjh123/Banana2UI --skill banana2ui
 | 已登录 Antigravity CLI | 通过 `agy` 调用内置生图工具，具体模型由运行环境决定 |
 | 无密钥或额度不足 | 分别编写本地 HTML/CSS 原型，用 Chromium 截图，继续同一选稿流程 |
 
-只在允许的服务与预算内调用模型。使用逐张整屏 render 时单端三次，双端六次。单独生成一个物件再用代码排版，可以跨稿和跨端复用。单张补稿和基于原稿的精修可分别执行。云端会收到提示词，精修还会发送选中图片。请先移除敏感信息。密钥由本机环境变量提供，切勿写入项目。
+只在允许的服务与预算内调用模型。按逐张整屏出图时，每端每稿各是一张。单独制作一个物件再用代码排版，可以跨稿和跨端复用。单张补稿和基于原稿的精修可分别执行。云端会收到提示词，精修还会发送所用图片。密钥由本机环境变量提供。
 
 ## 工作原理
 
@@ -85,15 +80,15 @@ npx skills add yybscjh123/Banana2UI --skill banana2ui
 想看看内部流程，可以在仓库根目录用已有示例做一次不联网的演练。
 
 ```sh
-B=skills/banana2ui/scripts/banana.mjs
+B=skills/product-ui-design/scripts/workflow.mjs
 node "$B" present examples/market
 node "$B" context examples/market
 node "$B" board examples/market
 ```
 
-第三条命令生成可选的离线选稿板。点击图片放大，按 1、2、3 切换，Esc 回到总览。交付材料含原始图片，客户项目请保存在私有位置。
+第三条命令生成可选的离线选稿板。点击图片放大，按 1、2、3 切换，Esc 回到总览。新轮次用 `init 轮次目录 web`、`wechat`、`app`、`all` 或 `web,app` 等组合。客户项目的选稿材料请保存在私有位置。
 
-[出图配置](skills/banana2ui/references/providers.md) · [网页落地](skills/banana2ui/references/web.md) · [小程序落地](skills/banana2ui/references/wechat.md) · [精修与验收](skills/banana2ui/references/finish.md)
+[出图工具](skills/product-ui-design/references/providers.md) · [网页落地](skills/product-ui-design/references/web.md) · [小程序落地](skills/product-ui-design/references/wechat.md) · [App 落地](skills/product-ui-design/references/app.md) · [精修与验收](skills/product-ui-design/references/finish.md)
 
 ## 可选工具和验证范围
 

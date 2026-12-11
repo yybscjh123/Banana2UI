@@ -1,9 +1,9 @@
 {
-  "name": "banana2ui",
-  "version": "0.2.0",
+  "name": "product-ui-design",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
-  "description": "One conversational design skill for Codex and Antigravity, from six concepts to three visual drafts and reusable transparent assets.",
+  "description": "A conversational product interface design skill for web, WeChat Mini Programs, and mobile apps.",
   "license": "MIT",
   "engines": {
     "node": ">=22"

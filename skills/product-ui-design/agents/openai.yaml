@@ -1,0 +1,4 @@
+interface:
+  display_name: "Product UI Design"
+  short_description: "网页、微信小程序与 App 的界面设计、选稿精修、素材制作和实现验收"
+  default_prompt: "用 $product-ui-design 为我的网页、微信小程序或 App 做设计，按任务做原型、比较稿或精修，并用实际截图复核。"

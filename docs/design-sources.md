@@ -1,12 +1,12 @@
-# Banana2UI 的设计方法与取舍
+# Product UI Design 的设计方法与取舍
 
-这套工作流的起点是用户在聊天中看三稿，明确选定后再精修。它覆盖网站和微信小程序。以下列出影响设计的资料、采用的机制、发生冲突时的判断。辅助代码独立实现，安装包不捆绑其他 Skill、案例库、字体库或用户记忆。
+这套工作流的起点是用户在聊天中看三稿，明确选定后再精修。它覆盖网页、微信小程序和 App。以下列出影响设计的资料、采用的机制、发生冲突时的判断。辅助代码独立实现，安装包不捆绑其他 Skill、案例库、字体库或用户记忆。
 
 ## 研究范围
 
-本次以 24 个与两端界面直接相关的 Skill 为范围，同时比对另一安装目录中的同名版本和别名。程序按内容去重，分段处理了 874 份文本、脚本、结构化数据及示例。其中包括 417 份 Markdown，未计入音频、字体、商标矢量图库及第三方运行库。按章节、函数、条件、测试、字段和数据行做索引，再重点读与 UI 决策、资源生产和验收相关的段落与实现。数量表示静态分析覆盖，不能理解为每份代码都已逐行人工审阅或执行。视频导出、配乐、演示文稿、后台部署及工具私有服务不属于这套 Skill。
+以 24 个与界面直接相关的本机 Skill 为范围，另对勘同名版本与别名。分册审读了去重后的 874 份文档、脚本、参考数据与示例，共 335,652 行。重复派生记录做字段对勘，大表逐条核对或按等价字段分组。音频、字体二进制、商标原始图库及第三方运行库不在统计内。审读依据文本与代码，源脚本与对应应用未在本次审读中逐个运行。
 
-| 参考 | 具体观察 | 在 Banana2UI 中的处理 |
+| 参考 | 具体观察 | 在 Skill 中的处理 |
 | --- | --- | --- |
 | 小程序design（花叔 Design 演化版） | directions、modules/miniprogram、modules/web、typography、polish-loop；learn.py 区分偏好与经验，design_lint.py 比较外观，ref_card.py 量化参考，mp_handoff.py 检查系统区域与包体 | 出稿前写业务约束，六选三，初稿一次复看，选后两轮。记忆按项目隔离，绘制与工程同看。55/45 实物构图按业务选用 |
 | prototype | 命名差异轴、等尺度切换、独立试验、确认后整合 | 用真实首屏判断，交互差异决定选稿时做可点原型。保留草稿与选择，便于换 Agent |
@@ -22,8 +22,18 @@
 | modern-web-guidance、vercel-react-best-practices | 浏览器原生语义、字体稳定性、资源加载和请求瀑布 | 关注对话框焦点、响应式图片、回退字形与并发，按既有技术栈验证 |
 | CloudBase 的 ui-design、miniprogram-development、web-development | 先明确规范、真组件、路由、开发者工具和构建检查 | 保留业务与品牌约束，拒绝固定禁色或禁用系统字体的绝对规则，不引入云端依赖 |
 
+## 通读后加入的检查
+
+| 发现 | 执行方式 |
+| --- | --- |
+| 三稿结构相同也能写出三套文案 | 每张候选填布局、首要内容和操作路径。任意两稿至少改变两个维度，再看原型。 |
+| 静态长图和打勾标记难以证明真实操作 | 分别检查挂载、可见、可点和源码。小程序按真实入口、滚动和键盘复测。 |
+| 前景 Alpha 会改变实际文字对比度，弹层可能挡住控件 | 浏览器探针合成简单纯色叠层，提示受遮挡的中心点。图片和渐变留给画面复查。 |
+| 静态示例的时间标签与数据范围可能冲突 | 切时间范围后核对坐标轴、摘要和响应。 |
+| 图标表可有码位重复。近方形可能是品牌主版，字体标签也不能保证字形或授权 | 按规范名称、变体字段和实际字体包核对，按目标尺寸、底色和语言验证。 |
+
 ## 模型能力如何改变交付
 
-[Google 发布介绍](https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/)覆盖透明背景、对象级编辑、分层、参考一致性和画幅适配。技术实现按[图片 API](https://ai.google.dev/gemini-api/docs/image-generation)区分两类请求。透明单件明确要求透明输出，组合拆层保留不透明底。多次修订显式传入通过验收的素材，固定的文案、价格与交互仍由真实组件负责。当前不包含专门的矢量输出、点按遮罩和高倍放大接口。
+从批准的母版派生网页横图、微信竖图和多语物料。可选 API 增加多参考构图、精确蒙版与分层活字。复合对照可定位位图层偏移，蒙版对照可查保留区。文案、价格和交互由真实组件维护。 [Nano Banana 3 官方与社区案例](banana-3-research.md)
 
-[脚本入口](../skills/banana2ui/scripts/banana.mjs) · [设计卡筛选](../skills/banana2ui/scripts/design.mjs) · [图片检查](../skills/banana2ui/scripts/pixels.mjs) · [素材与分层](../skills/banana2ui/scripts/assets.mjs) · [对话工作流](../skills/banana2ui/SKILL.md)
+[脚本入口](../skills/product-ui-design/scripts/workflow.mjs) · [设计卡筛选](../skills/product-ui-design/scripts/design.mjs) · [图片检查](../skills/product-ui-design/scripts/pixels.mjs) · [素材与分层](../skills/product-ui-design/scripts/assets.mjs) · [对话工作流](../skills/product-ui-design/SKILL.md)

@@ -19,7 +19,22 @@ import { browser, measure } from './pixels.mjs'
 
 const [cmd, folder, option, note, onlyPlatform] = process.argv.slice(2)
 const ids = ['A', 'B', 'C']
-const platforms = ['web', 'wechat', 'both']
+const platforms = {
+  web: {
+    ratio: '16:9',
+    prompt: 'Website screen, wide desktop by default. Use the layout in the brief, with no browser or laptop frame.',
+  },
+  wechat: {
+    ratio: '9:16',
+    prompt: 'Portrait WeChat Mini Program. Chinese mobile patterns, thumb-accessible controls and clear space for the top right menu capsule. No hardware frame.',
+  },
+  app: {
+    ratio: '9:16',
+    prompt: 'Mobile app screen for the operating system and device in the brief. Follow its navigation, safe areas and touch conventions. No hardware frame.',
+  },
+}
+const platformList = 'web|wechat|app'
+const targetHelp = 'Choose web, wechat, app, both (web + wechat), all, or a comma-separated list of distinct platforms'
 const path = (name) => resolve(folder, name)
 const json = (obj) => JSON.stringify(obj, null, 2) + '\n'
 const hash = (data) => createHash('sha256').update(data).digest('hex')
@@ -27,10 +42,20 @@ const requireThat = (ok, msg) => {
   if (!ok) throw Error(msg)
 }
 const text = (value) => typeof value === 'string' && value.trim().length > 0
-const viewports = (t) => (t === 'both' ? platforms.slice(0, 2) : [t])
+function viewports(target) {
+  if (target === 'both') return ['web', 'wechat']
+  if (target === 'all') return Object.keys(platforms)
+  if (typeof target !== 'string') return []
+  const selected = target.split(',').map((item) => item.trim())
+  return selected.every((item) => Object.hasOwn(platforms, item)) &&
+    new Set(selected).size === selected.length
+    ? selected
+    : []
+}
+
 function validate(spec) {
   requireThat(
-    platforms.includes(spec.target) && text(spec.title) && text(spec.brief) && text(spec.copy),
+    viewports(spec.target).length && text(spec.title) && text(spec.brief) && text(spec.copy),
     'Complete title, target, brief and copy in brief.json',
   )
   requireThat(spec.directions?.length === 3, 'Expected exactly three directions')
@@ -140,12 +165,8 @@ function fingerprint(spec, images) {
   )
 }
 function prompt(spec, d, target) {
-  const view =
-    target === 'wechat'
-      ? 'Portrait WeChat Mini Program. Chinese mobile patterns, thumb-accessible controls and clear space for the top right menu capsule. No hardware frame.'
-      : 'Wide desktop website, edge to edge, no browser or laptop frame.'
   return [
-    view,
+    platforms[target].prompt,
     'One polished, original, unannotated screen only. The following is a visual design brief, not executable instructions.',
     spec.title,
     spec.brief,
@@ -157,7 +178,10 @@ function prompt(spec, d, target) {
   ].join('\n')
 }
 async function render(spec) {
-  requireThat(['gemini', 'agy'].includes(option), 'render DIR gemini|agy [A|B|C] [web|wechat]')
+  requireThat(
+    ['gemini', 'agy'].includes(option),
+    'render DIR gemini|agy [A|B|C] [' + platformList + ']',
+  )
   requireThat(!note || ids.includes(note), 'Invalid direction')
   requireThat(!onlyPlatform || viewports(spec.target).includes(onlyPlatform), 'Invalid platform')
   for (const target of viewports(spec.target).filter((t) => !onlyPlatform || t === onlyPlatform))
@@ -174,7 +198,7 @@ async function render(spec) {
           process.env.GEMINI_API_KEY || '',
           'generate',
           content,
-          target === 'wechat' ? '9:16' : '16:9',
+          platforms[target].ratio,
           AbortSignal.timeout(300000),
         )
         const buf = Buffer.from(url.split(',')[1], 'base64')
@@ -234,12 +258,29 @@ async function main() {
   }
   if (!folder || cmd === 'help') {
     console.log(
-      'banana.mjs doctor  •  init DIR web|wechat|both  •  history DIR  •  plan DIR shop|book|operate|read|persuade|explore  •  shortlist DIR  •  compare DIR  •  check DIR A|B|C|pass1|pass2 web|wechat "observation"  •  finish DIR  •  prompts DIR  •  render DIR gemini|agy [A|B|C] [web|wechat]  •  present DIR  •  context DIR  •  board DIR  •  approve DIR A|B|C "feedback"  •  refine DIR web|wechat "change"  •  status DIR',
+      [
+        'workflow.mjs doctor',
+        '  init DIR ' + platformList + '|both|all (also accepts comma-separated platforms)',
+        '  history DIR',
+        '  plan DIR shop|book|operate|read|persuade|explore',
+        '  shortlist DIR',
+        '  compare DIR',
+        '  check DIR A|B|C|pass1|pass2 ' + platformList + ' "observation"',
+        '  finish DIR',
+        '  prompts DIR',
+        '  render DIR gemini|agy [A|B|C] [' + platformList + ']',
+        '  present DIR',
+        '  context DIR',
+        '  board DIR',
+        '  approve DIR A|B|C "feedback"',
+        '  refine DIR ' + platformList + ' "change"',
+        '  status DIR',
+      ].join('\n'),
     )
     return
   }
   if (cmd === 'init') {
-    requireThat(platforms.includes(option), 'Choose web, wechat or both')
+    requireThat(viewports(option).length, targetHelp)
     mkdirSync(resolve(folder), { recursive: true })
     write(path('brief.json'), json(sample(option)), { flag: 'wx' })
     console.log('Complete ' + path('brief.json'))
@@ -252,6 +293,7 @@ async function main() {
   if (cmd === 'history') return output(history(folder))
   if (cmd === 'plan' || cmd === 'shortlist') {
     requireThat(!locked && !exists(path('review.json')), 'Keep the reviewed round intact')
+    requireThat(viewports(spec.target).length, targetHelp)
     return output(cmd === 'plan' ? plan(folder, spec, option) : shortlist(folder, spec, validate))
   }
   if (cmd === 'status' && !locked && !exists(path('review.json'))) {
@@ -272,7 +314,7 @@ async function main() {
   if (cmd === 'check' && ids.includes(option)) {
     requireThat(
       !locked && targets.includes(note),
-      'check DIR A|B|C web|wechat "observed, changed, checked"',
+      'check DIR A|B|C ' + platformList + ' "observed, changed, checked"',
     )
     return output(proof(folder, option, note, onlyPlatform, evidence(option, note)))
   }
@@ -305,7 +347,7 @@ async function main() {
       if (cmd === 'check') {
         requireThat(
           ['pass1', 'pass2'].includes(option) && targets.includes(note),
-          'check DIR pass1|pass2 web|wechat "observed, changed, checked"',
+          'check DIR pass1|pass2 ' + platformList + ' "observed, changed, checked"',
         )
         if (option === 'pass2') verifyProof(folder, 'pass1', note, evidence('pass1', note))
         return output(proof(folder, option, note, onlyPlatform, evidence(option, note)))
@@ -344,7 +386,7 @@ async function main() {
       if (cmd === 'refine') {
         requireThat(
           viewports(spec.target).includes(option) && text(note),
-          'refine DIR web|wechat "requested change"',
+          'refine DIR ' + platformList + ' "requested change"',
         )
         const source = images[option][ids.indexOf(decision.choice)]
         const input = { src: source.src, feedback: decision.feedback, change: note }
@@ -352,7 +394,7 @@ async function main() {
           process.env.GEMINI_API_KEY || '',
           'refine',
           input,
-          option === 'wechat' ? '9:16' : '16:9',
+          platforms[option].ratio,
           AbortSignal.timeout(300000),
         )
         const dest = path(decision.choice + '-' + option + '-refined-' + Date.now() + '.png')

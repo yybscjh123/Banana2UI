@@ -1,6 +1,6 @@
 import './scripts/demos.mjs'
 // Only serve the public studio, including when a user puts credentials in the project root.
-import { interact } from './skills/banana2ui/scripts/gemini.mjs'
+import { interact } from './skills/product-ui-design/scripts/gemini.mjs'
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { extname } from 'node:path'

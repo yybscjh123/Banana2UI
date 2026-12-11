@@ -1,4 +1,0 @@
-interface:
-  display_name: "Banana2UI"
-  short_description: "网页与小程序六选三，在对话里选稿、精修、提取透明素材并验收"
-  default_prompt: "用 $banana2ui 设计我的网站或微信小程序，先展示三份真实初稿，等我选定再精修。"

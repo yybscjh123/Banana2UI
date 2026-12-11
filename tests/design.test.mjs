@@ -12,9 +12,9 @@ import {
 } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
-import { requestBody, interact } from '../skills/banana2ui/scripts/gemini.mjs'
-import { checkLayers } from '../skills/banana2ui/scripts/pixels.mjs'
-const script = 'skills/banana2ui/scripts/'
+import { requestBody, interact } from '../skills/product-ui-design/scripts/gemini.mjs'
+import { checkLayers } from '../skills/product-ui-design/scripts/pixels.mjs'
+const script = 'skills/product-ui-design/scripts/'
 const call = (tool, ...args) =>
   execFileSync(process.execPath, [script + tool + '.mjs', ...args], {
     stdio: 'pipe',
@@ -31,7 +31,7 @@ function round(t) {
   })
   const file = (n) => join(d, n)
   const json = (n) => JSON.parse(readFileSync(file(n)))
-  const cmd = (op, ...args) => call('banana', op, d, ...args)
+  const cmd = (op, ...args) => call('workflow', op, d, ...args)
   cmd('plan', 'shop')
   const plan = json('exploration.json'),
     spec = json('brief.json')
@@ -45,6 +45,11 @@ function fill(r) {
       ...a,
       name: a.name + i,
       family: a.name,
+      structure: [
+        { layout: 'grid', lead: 'image', path: 'browse' },
+        { layout: 'list', lead: 'product', path: 'filter' },
+        { layout: 'detail', lead: 'price', path: 'select' },
+      ][Math.floor(i / 2)],
       evidence: 'price and quantity comparison',
       fit: i % 2 ? 2 : 5,
     })
@@ -94,8 +99,8 @@ test('selection, scoped recall and two-pass proof survive independent processes'
     ['unrelated', 0],
   ]) {
     const d = join(home, folder, 'two')
-    call('banana', 'init', d, 'web')
-    const history = JSON.parse(call('banana', 'history', d))
+    call('workflow', 'init', d, 'web')
+    const history = JSON.parse(call('workflow', 'history', d))
     assert.equal(history.length, count)
     if (count) assert.equal(history[0].feedback, 'use A art in B')
   }
@@ -109,6 +114,22 @@ test('no three viable structures cannot be dressed up as a shortlist', (t) => {
   }
   writeFileSync(r.file('exploration.json'), JSON.stringify(r.plan))
   assert.throws(() => r.cmd('shortlist'), /No viable trio/)
+})
+test('different copy with one changed structural axis fails, legacy plans remain readable', (t) => {
+  const r = round(t)
+  fill(r)
+  const save = () => writeFileSync(r.file('exploration.json'), JSON.stringify(r.plan))
+  const [a, , b] = r.plan.candidates
+  b.structure = { ...a.structure, lead: 'price' }
+  save()
+  assert.throws(() => r.cmd('shortlist'), /No viable trio/)
+  b.structure.layout = 'the same grid with a new name'
+  save()
+  assert.throws(() => r.cmd('shortlist'), /structure value/)
+  delete r.plan.version
+  for (const c of r.plan.candidates) delete c.structure
+  save()
+  assert.equal(JSON.parse(r.cmd('shortlist')).directions.length, 3)
 })
 test('native transparency and layer contracts preserve image order, MIME and size', async (t) => {
   const input = {
@@ -173,7 +194,7 @@ test('preview redacts pixels, never sends or writes, and requires cutout source'
   assert.equal(existsSync(out), false)
 })
 
-import { artifact, generateWithAgy } from '../skills/banana2ui/scripts/agy.mjs'
+import { artifact, generateWithAgy } from '../skills/product-ui-design/scripts/agy.mjs'
 import { mkdirSync, symlinkSync } from 'node:fs'
 test('agy ignores claimed paths, rejects nested calls, ambiguous outputs and success with 429', (t) => {
   const { d } = round(t)
@@ -201,4 +222,41 @@ test('agy ignores claimed paths, rejects nested calls, ambiguous outputs and suc
     if (prev === undefined) delete process.env.BANANA2UI_AGY_CHILD
     else process.env.BANANA2UI_AGY_CHILD = prev
   }
+})
+
+test('scene roles, mask polarity contract and SVG routing stay independent', async (t) => {
+  const refs = ['YQ==', 'Yg==', 'Yw=='].map((x) => 'data:image/png;base64,' + x)
+  const input = { description: '保留标题「早市」', size: '2K', refs }
+  const scene = requestBody('scene', input, '21:9')
+  assert.deepEqual(
+    scene.input.slice(0, 3).map((p) => p.data),
+    ['YQ==', 'Yg==', 'Yw=='],
+  )
+  assert.match(scene.input.at(-1).text, /Image 1.*image 2.*image 3/)
+  assert.equal(scene.response_format.background, undefined)
+  const mask = requestBody('mask', { ...input, refs: refs.slice(0, 2) }, 'auto')
+  assert.deepEqual(
+    mask.input.slice(0, 2).map((p) => p.annotations[0].reference_type),
+    ['base_image', 'mask'],
+  )
+  assert.equal(mask.response_format.aspect_ratio, undefined)
+  const svg = requestBody('svg', { ...input, refs: [] })
+  assert.equal(svg.generation_config.image_config.task, 'svg_layering')
+  assert.equal(svg.response_format.mime_type, undefined)
+  assert.equal(svg.tools, undefined)
+  let status = 'completed'
+  const parts = ['image/png', 'image/svg+xml'].map((mime_type) => ({
+    type: 'image',
+    mime_type,
+    data: 'YQ==',
+  }))
+  t.mock.method(globalThis, 'fetch', async () =>
+    Response.json({ status, steps: [{ type: 'model_output', content: parts }] }),
+  )
+  assert.match((await interact('test', 'svg', input))[0], /^data:image\/svg\+xml/)
+  status = 'failed'
+  await assert.rejects(interact('test', 'svg', input), /Incomplete/)
+  status = 'completed'
+  parts.pop()
+  await assert.rejects(interact('test', 'svg', input), /SVG/)
 })

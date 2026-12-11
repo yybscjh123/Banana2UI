@@ -10,6 +10,15 @@ const check = (ok, msg) => {
 const save = (file, v) => writeFileSync(file, JSON.stringify(v, null, 2) + '\n', { flag: 'wx' })
 const load = (file) => JSON.parse(readFileSync(file, 'utf8'))
 const axes = ['layout', 'visual', 'interaction']
+// Classify the same task three ways. Keep prose for the design, keys for comparison.
+const structure = {
+  layout:
+    'list grid split sequence detail board table calendar map canvas form article comparison stage',
+  lead: 'product action question status evidence image search time place result story price progress',
+  path: 'direct filter step drill compare edit browse configure search navigate select',
+}
+const keys = Object.keys(structure)
+const options = Object.fromEntries(keys.map((k) => [k, structure[k].split(' ')]))
 const fields = ['name', ...axes, 'tradeoff']
 const normalize = (x) => x.toLowerCase().replace(/[\p{P}\p{Z}\s]/gu, '')
 const cues = {
@@ -105,6 +114,7 @@ export function plan(dir, spec, mode) {
       return {
         source,
         cue,
+        structure: { layout: '', lead: '', path: '' },
         evidence: '',
         family: '',
         name: '',
@@ -117,7 +127,7 @@ export function plan(dir, spec, mode) {
     },
   )
   const file = join(dir, 'exploration.json')
-  save(file, { mode, seed: key.slice(0, 12), candidates })
+  save(file, { version: 2, options, mode, seed: key.slice(0, 12), candidates })
   return {
     file,
     history: history(dir),
@@ -129,16 +139,23 @@ export function shortlist(dir, spec, validate) {
   check(lstatSync(file).isFile() && !existsSync(join(dir, 'review.json')), 'Start a fresh round')
   const design = readFileSync(join(dir, 'DESIGN.md'), 'utf8')
   check(text(design), 'Write the product constraints first')
-  const { mode, candidates: c } = load(join(dir, 'exploration.json'))
+  const { version = 1, mode, candidates: c } = load(join(dir, 'exploration.json'))
   check(
     Array.isArray(c) && c.length === 6 && Object.hasOwn(cues, mode),
     'Expected six cards and a valid mode',
   )
+  check(version === 1 || version === 2, 'Unsupported exploration version')
+  const structured = version === 2 || c.some((d) => d?.structure !== undefined)
   const recent = history(dir)
     .map((x) => x.family)
     .filter(text)
     .map(normalize)
   for (const [i, d] of c.entries()) {
+    if (structured)
+      check(
+        keys.every((k) => options[k].includes(d?.structure?.[k])),
+        'Use one listed structure value per axis on card ' + (i + 1),
+      )
     check(
       d.source === ['craft', 'reference', 'wild'][Math.floor(i / 2)] &&
         [...fields, 'family', 'evidence'].every((k) => text(d[k]) && normalize(d[k])) &&
@@ -161,6 +178,15 @@ export function shortlist(dir, spec, validate) {
         ].map(
           ([x, y]) => axes.filter((a) => normalize(group[x][a]) !== normalize(group[y][a])).length,
         )
+        if (
+          structured &&
+          group.some((a, i) =>
+            group
+              .slice(i + 1)
+              .some((b) => keys.filter((k) => a.structure[k] !== b.structure[k]).length < 2),
+          )
+        )
+          continue
         if (Math.min(...pairs) < 2 || group.some((d) => d.fit < 3)) continue
         const families = group.map((d) => normalize(d.family))
         const score =
@@ -175,6 +201,7 @@ export function shortlist(dir, spec, validate) {
   const { group, score } = sets.sort((a, b) => b.score - a.score)[0]
   const directions = group.map((d, i) => ({
     id: 'ABC'[i],
+    ...(structured ? { structure: d.structure } : {}),
     ...Object.fromEntries([...fields, 'family'].map((k) => [k, d[k]])),
   }))
   const next = { ...spec, directions, mode }

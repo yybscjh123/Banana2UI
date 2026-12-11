@@ -18,9 +18,9 @@ for (const [sample, out] of [
         : ['A-web.jpg', 'B-web.png', 'C-web.jpg']),
     ])
       copyFileSync(join(src, f), join(dir, f))
-    execFileSync(process.execPath, [join(root, 'skills/banana2ui/scripts/banana.mjs'), 'board', dir])
+    execFileSync(process.execPath, [join(root, 'skills/product-ui-design/scripts/workflow.mjs'), 'board', dir])
     const html = readFileSync(join(dir, 'review.html'), 'utf8').replace(
-      '<strong>Banana2UI</strong>',
+      '<strong>Product UI Design</strong>',
       '<strong><a style="color:inherit;text-decoration:none" href="./index.html">← Banana2UI</a></strong>',
     )
     writeFileSync(join(root, 'studio', out + '.html'), html)

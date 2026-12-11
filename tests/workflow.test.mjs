@@ -13,10 +13,10 @@ import {
 } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
-import { requestBody, interact } from '../skills/banana2ui/scripts/gemini.mjs'
+import { requestBody, interact } from '../skills/product-ui-design/scripts/gemini.mjs'
 import { difference, layer, offset, segment, fromVision } from '../studio/core.js'
 import { filesFor, zip } from '../studio/export.js'
-const tool = 'skills/banana2ui/scripts/banana.mjs'
+const tool = 'skills/product-ui-design/scripts/workflow.mjs'
 function project(t) {
   const d = mkdtempSync(join(tmpdir(), 'b2-test-'))
   t.after(() => rmSync(d, { recursive: true, force: true }))
@@ -67,6 +67,58 @@ test('one choice covers both platforms and handles JPEG, embedded script text st
   assert.ok(!readFileSync(file('review.html'), 'utf8').includes(s.title))
   cmd('approve', 'A', '选 A')
   assert.deepEqual(JSON.parse(readFileSync(file('decision.json'))).files, ['A-web.jpg', 'A-wechat.png'])
+})
+test('App rounds keep previews, selection and finish evidence for each requested platform', (t) => {
+  const { cmd, file } = project(t)
+  const init = (name, target) =>
+    execFileSync(process.execPath, [tool, 'init', file(name), target], { stdio: 'pipe' })
+  init('app-draft', 'app')
+  assert.equal(JSON.parse(readFileSync(file('app-draft/brief.json'))).target, 'app')
+  assert.throws(() => init('invalid', 'web,app,web'), /distinct platforms/)
+  assert.equal(existsSync(file('invalid')), false)
+
+  const spec = JSON.parse(readFileSync(file('brief.json')))
+  const selectPlatforms = (target) => {
+    spec.target = target
+    writeFileSync(file('brief.json'), JSON.stringify(spec))
+  }
+  selectPlatforms('app')
+  assert.match(cmd('prompts'), /Mobile app screen/)
+  assert.throws(() => cmd('present'), /A-app/)
+
+  for (const id of 'ABC') copyFileSync(file(id + '-wechat.png'), file(id + '-app.png'))
+  for (const name of ['A-web.jpg', 'B-web.png', 'C-web.jpg'])
+    copyFileSync('examples/nami/' + name, file(name))
+
+  for (const [target, platforms] of [
+    ['app', ['app']],
+    ['app,web', ['app', 'web']],
+    ['all', ['web', 'wechat', 'app']],
+  ]) {
+    selectPlatforms(target)
+    const { options } = JSON.parse(cmd('present'))
+    for (const option of options)
+      assert.deepEqual(Object.keys(option.previews), platforms)
+    assert.equal(options[0].previews.app, file('A-app.png'))
+  }
+
+  cmd('board')
+  cmd('approve', 'B', '三端沿用 B 的任务顺序')
+  assert.deepEqual(
+    JSON.parse(cmd('context')).references,
+    ['web', 'wechat', 'app'].map((target) => file('B-' + target + '.png')),
+  )
+  for (const target of ['web', 'wechat', 'app'])
+    for (const stage of ['pass1', 'pass2']) {
+      copyFileSync(file('B-' + target + '.png'), file(stage + '-' + target + '.png'))
+      cmd('check', stage, target, 'Checked primary path')
+    }
+  const { passes } = JSON.parse(cmd('finish'))
+  assert.equal(passes.length, 6)
+  assert.deepEqual(
+    passes.filter((pass) => pass.platform === 'app').map((pass) => pass.stage),
+    ['pass1', 'pass2'],
+  )
 })
 test('reject recolors on the same layout and interaction', (t) => {
   const { cmd, file } = project(t)
