@@ -7,6 +7,7 @@ import {
   readFileSync,
   mkdtempSync,
   rmSync,
+  unlinkSync,
   copyFileSync,
   existsSync,
   appendFileSync,
@@ -43,6 +44,33 @@ test('board preview does not approve, explicit selection survives and refuses ov
   appendFileSync(file('review.html'), 'x')
   assert.throws(() => cmd('status'))
 })
+test('default render prepares native jobs and preserves existing images', (t) => {
+  const { cmd, file } = project(t)
+  unlinkSync(file('B-wechat.png'))
+  const before = readFileSync(file('A-wechat.png'))
+  const jobList = JSON.parse(cmd('render'))
+  assert.equal(jobList.provider, 'codex')
+  assert.equal(jobList.state, 'awaiting-native-images')
+  assert.deepEqual(
+    jobList.existing,
+    ['A', 'C'].map((id) => file(id + '-wechat.png')),
+  )
+  assert.deepEqual(
+    jobList.jobs.map(({ direction, platform, output }) => [direction, platform, output]),
+    [['B', 'wechat', file('B-wechat.png')]],
+  )
+  assert.match(jobList.jobs[0].prompt, /青禾菜场/)
+  assert.equal(existsSync(file('B-wechat.png')), false)
+  assert.equal(existsSync(file('review.json')), false)
+  assert.deepEqual(readFileSync(file('A-wechat.png')), before)
+  assert.deepEqual(JSON.parse(cmd('render', 'codex', 'B', 'wechat')).jobs, jobList.jobs)
+  assert.throws(() => cmd('render', 'codex', 'B', 'web'), /Invalid platform/)
+  copyFileSync('examples/market/B-wechat.png', file('B-wechat.png'))
+  assert.equal(JSON.parse(cmd('render')).state, 'images-present')
+  cmd('present')
+  cmd('approve', 'B', 'B with the aligned comparison rows')
+  assert.throws(() => cmd('render'), /already locked/)
+})
 test('stale and duplicate images cannot be approved', (t) => {
   const { cmd, file } = project(t)
   cmd('board')
@@ -58,7 +86,8 @@ test('stale and duplicate images cannot be approved', (t) => {
 })
 test('one choice covers both platforms and handles JPEG, embedded script text stays inert', (t) => {
   const { cmd, file } = project(t)
-  for (const n of ['A-web.jpg', 'B-web.png', 'C-web.jpg']) copyFileSync('examples/nami/' + n, file(n))
+  for (const n of ['A-web.jpg', 'B-web.png', 'C-web.jpg'])
+    copyFileSync('examples/nami/' + n, file(n))
   const s = JSON.parse(readFileSync(file('brief.json')))
   s.target = 'both'
   s.title = '</script><script>alert(1)</script>'
@@ -66,7 +95,10 @@ test('one choice covers both platforms and handles JPEG, embedded script text st
   cmd('board')
   assert.ok(!readFileSync(file('review.html'), 'utf8').includes(s.title))
   cmd('approve', 'A', '选 A')
-  assert.deepEqual(JSON.parse(readFileSync(file('decision.json'))).files, ['A-web.jpg', 'A-wechat.png'])
+  assert.deepEqual(JSON.parse(readFileSync(file('decision.json'))).files, [
+    'A-web.jpg',
+    'A-wechat.png',
+  ])
 })
 test('App rounds keep previews, selection and finish evidence for each requested platform', (t) => {
   const { cmd, file } = project(t)
@@ -97,8 +129,7 @@ test('App rounds keep previews, selection and finish evidence for each requested
   ]) {
     selectPlatforms(target)
     const { options } = JSON.parse(cmd('present'))
-    for (const option of options)
-      assert.deepEqual(Object.keys(option.previews), platforms)
+    for (const option of options) assert.deepEqual(Object.keys(option.previews), platforms)
     assert.equal(options[0].previews.app, file('A-app.png'))
   }
 

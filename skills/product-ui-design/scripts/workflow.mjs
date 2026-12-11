@@ -22,19 +22,23 @@ const ids = ['A', 'B', 'C']
 const platforms = {
   web: {
     ratio: '16:9',
-    prompt: 'Website screen, wide desktop by default. Use the layout in the brief, with no browser or laptop frame.',
+    prompt:
+      'Website screen, wide desktop by default. Use the layout in the brief, with no browser or laptop frame.',
   },
   wechat: {
     ratio: '9:16',
-    prompt: 'Portrait WeChat Mini Program. Chinese mobile patterns, thumb-accessible controls and clear space for the top right menu capsule. No hardware frame.',
+    prompt:
+      'Portrait WeChat Mini Program. Chinese mobile patterns, thumb-accessible controls and clear space for the top right menu capsule. No hardware frame.',
   },
   app: {
     ratio: '9:16',
-    prompt: 'Mobile app screen for the operating system and device in the brief. Follow its navigation, safe areas and touch conventions. No hardware frame.',
+    prompt:
+      'Mobile app screen for the operating system and device in the brief. Follow its navigation, safe areas and touch conventions. No hardware frame.',
   },
 }
 const platformList = 'web|wechat|app'
-const targetHelp = 'Choose web, wechat, app, both (web + wechat), all, or a comma-separated list of distinct platforms'
+const targetHelp =
+  'Choose web, wechat, app, both (web + wechat), all, or a comma-separated list of distinct platforms'
 const path = (name) => resolve(folder, name)
 const json = (obj) => JSON.stringify(obj, null, 2) + '\n'
 const hash = (data) => createHash('sha256').update(data).digest('hex')
@@ -91,10 +95,13 @@ function sample(target) {
     })),
   }
 }
-function draft(id, target) {
-  const candidates = ['png', 'jpg', 'jpeg']
+function draftFiles(id, target) {
+  return ['png', 'jpg', 'jpeg']
     .map((ext) => id + '-' + target + '.' + ext)
     .filter((n) => exists(path(n)))
+}
+function draft(id, target) {
+  const candidates = draftFiles(id, target)
   requireThat(candidates.length === 1, 'Provide exactly one PNG or JPEG for ' + id + '-' + target)
   return candidates[0]
 }
@@ -178,51 +185,82 @@ function prompt(spec, d, target) {
   ].join('\n')
 }
 async function render(spec) {
+  const provider = option ?? 'codex'
   requireThat(
-    ['gemini', 'agy'].includes(option),
-    'render DIR gemini|agy [A|B|C] [' + platformList + ']',
+    ['codex', 'gemini', 'agy'].includes(provider),
+    'render DIR [codex|gemini|agy] [A|B|C] [' + platformList + ']',
   )
   requireThat(!note || ids.includes(note), 'Invalid direction')
   requireThat(!onlyPlatform || viewports(spec.target).includes(onlyPlatform), 'Invalid platform')
-  for (const target of viewports(spec.target).filter((t) => !onlyPlatform || t === onlyPlatform))
-    for (const d of spec.directions.filter((d) => !note || d.id === note)) {
-      const name = d.id + '-' + target + '.png',
-        dest = path(name)
-      if (['png', 'jpg', 'jpeg'].some((ext) => exists(path(d.id + '-' + target + '.' + ext)))) {
-        console.log('Kept ' + draft(d.id, target))
-        continue
-      }
-      const content = prompt(spec, d, target)
-      if (option === 'gemini') {
-        const [url] = await interact(
-          process.env.GEMINI_API_KEY || '',
-          'generate',
-          content,
-          platforms[target].ratio,
-          AbortSignal.timeout(300000),
-        )
-        const buf = Buffer.from(url.split(',')[1], 'base64')
-        requireThat(
-          buf.subarray(0, 8).toString('hex') === '89504e470d0a1a0a',
-          'Expected PNG from Gemini',
-        )
-        write(dest, buf, { flag: 'wx' })
+  const targets = viewports(spec.target).filter((t) => !onlyPlatform || t === onlyPlatform)
+  const directions = spec.directions.filter((d) => !note || d.id === note)
+  const frames = targets.flatMap((target) => directions.map((direction) => ({ target, direction })))
+
+  // Only the conversation can invoke Codex's native tool. This path makes no model request.
+  if (provider === 'codex') {
+    const jobs = [],
+      existing = []
+    for (const { target, direction } of frames) {
+      if (draftFiles(direction.id, target).length) {
+        const file = path(draft(direction.id, target))
+        image(file, target)
+        existing.push(file)
       } else {
-        const src = generateWithAgy(content)
-        const img = image(src, target)
-        copyFileSync(
-          src,
-          path(d.id + '-' + target + (img.format === 'png' ? '.png' : '.jpg')),
-          constants.COPYFILE_EXCL,
-        )
-        console.log(
-          'Created ' + draft(d.id, target) + ' via Antigravity. Backend model not verified.',
-        )
-        continue
+        jobs.push({
+          direction: direction.id,
+          platform: target,
+          output: path(direction.id + '-' + target + '.png'),
+          prompt: prompt(spec, direction, target),
+        })
       }
+    }
+    console.log(
+      json({
+        provider,
+        state: jobs.length ? 'awaiting-native-images' : 'images-present',
+        jobs,
+        existing,
+      }),
+    )
+    return
+  }
+
+  for (const { target, direction } of frames) {
+    const id = direction.id
+    const name = id + '-' + target + '.png'
+    const dest = path(name)
+    if (draftFiles(id, target).length) {
+      console.log('Kept ' + draft(id, target))
+      continue
+    }
+    const content = prompt(spec, direction, target)
+    if (provider === 'gemini') {
+      const [url] = await interact(
+        process.env.GEMINI_API_KEY || '',
+        'generate',
+        content,
+        platforms[target].ratio,
+        AbortSignal.timeout(300000),
+      )
+      const buf = Buffer.from(url.split(',')[1], 'base64')
+      requireThat(
+        buf.subarray(0, 8).toString('hex') === '89504e470d0a1a0a',
+        'Expected PNG from Gemini',
+      )
+      write(dest, buf, { flag: 'wx' })
       image(dest, target)
       console.log('Created ' + name)
+    } else {
+      const src = generateWithAgy(content)
+      const img = image(src, target)
+      copyFileSync(
+        src,
+        path(id + '-' + target + (img.format === 'png' ? '.png' : '.jpg')),
+        constants.COPYFILE_EXCL,
+      )
+      console.log('Created ' + draft(id, target) + ' via Antigravity. Backend model not verified.')
     }
+  }
 }
 function report(spec) {
   console.log(
@@ -268,7 +306,7 @@ async function main() {
         '  check DIR A|B|C|pass1|pass2 ' + platformList + ' "observation"',
         '  finish DIR',
         '  prompts DIR',
-        '  render DIR gemini|agy [A|B|C] [' + platformList + ']',
+        '  render DIR [codex|gemini|agy] [A|B|C] [' + platformList + ']',
         '  present DIR',
         '  context DIR',
         '  board DIR',

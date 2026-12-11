@@ -6,7 +6,9 @@ Design websites, WeChat Mini Programs, and iOS or Android apps in chat. Start wi
 
 ![Three design directions for a fictional ferry service](docs/web.png)
 
-## v0.3 · Design across platforms
+## v0.3.1 · Images 2.6 by default in Codex
+
+Codex uses its native image tool for draft screens, transparent PNGs, and edits. Antigravity remains available as an explicit choice. [Live verification](docs/codex-images-validation.md)
 
 Share the product task, content, and visual identity across platforms. Adapt navigation, layout, and verification to each device. Use [the asset workflow](skills/product-ui-design/references/assets.md) to preserve the canvas and alignment when extracting objects, editing a region, or reusing a finished visual. Existing assets, local prototypes, and permitted image tools all fit the workflow.
 

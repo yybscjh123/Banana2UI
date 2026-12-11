@@ -1,6 +1,6 @@
 ---
 name: product-ui-design
-description: 为网页、微信小程序和 iOS 或 Android App 设计界面、改版、拆解参考图和验收实现。支持多方向出稿与选稿、品牌视觉规范、素材制作、局部精修和交互原型，适用于单端和跨端任务。可用 Nano Banana 3 生产透明素材、蒙版改图、品牌变体和前端分层。
+description: 为网页、微信小程序和 iOS 或 Android App 设计界面、改版、拆解参考图和验收实现。支持多方向出稿与选稿、品牌视觉规范、素材制作、局部精修和交互原型，适用于单端和跨端任务。Codex 默认用内置 Images 2.6 出稿、生成透明素材与局部改图。支持按需使用 Antigravity 或 Nano Banana 3。
 ---
 
 # Product UI Design
@@ -25,7 +25,7 @@ description: 为网页、微信小程序和 iOS 或 Android App 设计界面、�
    | `app` iOS 或 Android App | [系统导航、触控与设备验收](references/app.md) |
 
 3. 出稿前把真实任务、保留项、文案、视觉依据、状态、素材清单、各端视口和验收方式写入本轮 `DESIGN.md`，引用已有规则。新品牌或视觉系统按[设计方法](references/art-direction.md)先提炼一句真实差异，再定色彩、字体、图像和跨端应用规则。
-4. 先确认布局和画面母版。根据交付选择可编辑组件、现有资产、原创素材或生图。需要局部改图、拆层或透明资产时，按[素材流程](references/assets.md)保留尺寸与锚点并做复合检查。需要出图工具时读[宿主与工作方式](references/providers.md)，以当前工具实际能力和用户指定为准。
+4. 先确认布局和画面母版。根据交付选择可编辑组件、现有资产、原创素材或生图。需要局部改图、拆层或透明资产时，按[素材流程](references/assets.md)保留尺寸与锚点并做复合检查。需要出图工具时读[宿主与工作方式](references/providers.md)，Codex 默认直接调用会话的内置 image_gen（Images 2.6）。用户指定反重力时再走 Antigravity。可用的参数以当前工具为准。
 
 ## 探索、出稿与选择
 
@@ -38,7 +38,7 @@ description: 为网页、微信小程序和 iOS 或 Android App 设计界面、�
 `B` 是本 Skill 的 `scripts/workflow.mjs` 绝对路径，`D` 是项目内 `design-drafts/轮次名`。有 Node 22+ 时可以用脚本保存三稿与复核记录；已有轮次先读 `status` 和 `context`。只有已有真实预览时才记录出稿。
 
 - 新轮用 `node "$B" init "$D" app`，可选择 `web`、`wechat`、`app`、`all` 或 `web,app` 这类组合。旧轮次的 `both` 表示网页和微信。填 `brief.json` 的 title、brief、copy 和必要的 artBrief，只填能用于当前出图的内容。
-- 三稿轮次用 `plan "$D" operate` 等生成构思卡，在 `exploration.json` 填写依据、信息组织、视觉首要内容和操作路径后用 `shortlist "$D"`，再渲染入选稿。按[复核说明](references/finish.md)记录逐稿逐端的 `check`。用 `present "$D"` 取得预览路径；需要离线审稿时用 `board "$D"`。
+- 三稿轮次用 `plan "$D" operate` 等生成构思卡，在 `exploration.json` 填写依据、信息组织、视觉首要内容和操作路径后用 `shortlist "$D"`，再渲染入选稿。Codex 可用 `render "$D"` 取缺稿任务，在会话中调用内置生图并导入真实输出。按[复核说明](references/finish.md)记录逐稿逐端的 `check`。用 `present "$D"` 取得预览路径；需要离线审稿时用 `board "$D"`。
 - 收到用户选择后，用 `approve "$D" B "实际反馈"` 记录相应稿与反馈，再用 `context "$D"` 打开所选稿。没有 Node 或浏览器时，用现有工具继续，并在轮次材料里标清收集到的证据。
 
 ## 精修、实现与验收
