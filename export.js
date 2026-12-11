@@ -126,13 +126,13 @@ export function filesFor(doc, format) {
     '  <' + root + ' ' + (jsx ? 'className' : 'class') + '="b2ui">\n' + markup + '\n  </' + root + '>'
   if (wx) {
     files['app.json'] = JSON.stringify(
-      { pages: ['pages/index/index'], window: { navigationBarTitleText: 'Banana2UI' } },
+      { pages: ['pages/index/index'], window: { navigationBarTitleText: 'Product UI Design' } },
       null,
       2,
     )
     files['app.js'] = 'App({})\n'
     files['project.config.json'] = JSON.stringify(
-      { appid: 'touristappid', projectname: 'banana2ui', compileType: 'miniprogram' },
+      { appid: 'touristappid', projectname: 'product-ui-design', compileType: 'miniprogram' },
       null,
       2,
     )

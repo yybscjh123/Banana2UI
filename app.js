@@ -341,7 +341,7 @@ $('export').onclick = () => {
   const url = URL.createObjectURL(zip(filesFor(doc, $('target').value)))
   const a = el('a')
   a.href = url
-  a.download = 'banana2ui-' + $('target').value + '.zip'
+  a.download = 'product-ui-design-' + $('target').value + '.zip'
   a.click()
   setTimeout(() => URL.revokeObjectURL(url), 30000)
 }
@@ -419,7 +419,7 @@ for (const id of ['generate', 'analyze', 'split'])
     $('error').textContent = ''
     $('intro').textContent = local
       ? {
-          generate: '发送描述给 Nano Banana 3 生成单张原稿。需要三稿选一时，请使用 Banana2UI Skill。',
+          generate: '发送描述给 Nano Banana 3 生成单张原稿。需要三稿选一时，请使用 Product UI Design Skill。',
           analyze: '将原稿发给 Gemini 3.8 Flash 识别文字、按钮、配图与布局。',
           split: '将原稿发给 Nano Banana 3 拆分背景、插画和前景。图层保留为位图。',
         }[id] + ' 会使用你的 API 配额，可能产生费用。'
