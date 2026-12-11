@@ -10,4 +10,4 @@
 
 出稿在真实用户选择之前停止。这次验证覆盖 Codex 网页概念、独立透明素材和常规编辑，未调用 Antigravity 或 Google API，也未测微信和 App 真机。
 
-[下载三稿、改图前后、提示词与诊断结果](https://github.com/yybscjh123/Banana2UI/releases/download/v0.3.1/codex-images-validation.zip)
+[下载三稿、改图前后、提示词与诊断结果](https://github.com/yybscjh123/product-ui-design/releases/download/v0.3.1/codex-images-validation.zip)

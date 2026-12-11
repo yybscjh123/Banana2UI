@@ -21,7 +21,7 @@ for (const [sample, out] of [
     execFileSync(process.execPath, [join(root, 'skills/product-ui-design/scripts/workflow.mjs'), 'board', dir])
     const html = readFileSync(join(dir, 'review.html'), 'utf8').replace(
       '<strong>Product UI Design</strong>',
-      '<strong><a style="color:inherit;text-decoration:none" href="./index.html">← Banana2UI</a></strong>',
+      '<strong><a style="color:inherit;text-decoration:none" href="./index.html">← Product UI Design</a></strong>',
     )
     writeFileSync(join(root, 'studio', out + '.html'), html)
   } finally {

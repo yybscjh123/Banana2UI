@@ -85,4 +85,4 @@ createServer(async (req, res) => {
   } catch {
     res.writeHead(404).end()
   }
-}).listen(port, '127.0.0.1', () => console.log('Banana2UI  http://127.0.0.1:' + port))
+}).listen(port, '127.0.0.1', () => console.log('Product UI Design  http://127.0.0.1:' + port))

@@ -1,6 +1,6 @@
 # Studio 使用说明
 
-[Product UI Design](../skills/product-ui-design/SKILL.md) 是对话设计入口。Banana2UI Studio 用于手工检查布局、管理图层或导出代码。
+[Product UI Design](../skills/product-ui-design/SKILL.md) 是对话设计入口。Product UI Design Studio 用于手工检查布局、管理图层或导出代码。
 
 ![拖动设计稿图层、修改文字、选择导出格式](studio.png)
 

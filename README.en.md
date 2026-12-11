@@ -1,8 +1,10 @@
-# Banana2UI
+# Product UI Design
+
+Formerly Banana2UI.
 
 Design websites, WeChat Mini Programs, and iOS or Android apps in chat. Start with an existing direction or compare three drafts when you need to choose. Your decisions, assets, and review evidence travel with the project.
 
-[中文](README.md) · [Latest release](https://github.com/yybscjh123/Banana2UI/releases/latest) · [Skill source](skills/product-ui-design/SKILL.md) · [Web examples](https://yybscjh123.github.io/Banana2UI/review.html) · [Mini Program examples](https://yybscjh123.github.io/Banana2UI/market.html)
+[中文](README.md) · [Latest release](https://github.com/yybscjh123/product-ui-design/releases/latest) · [Skill source](skills/product-ui-design/SKILL.md) · [Web examples](https://yybscjh123.github.io/product-ui-design/review.html) · [Mini Program examples](https://yybscjh123.github.io/product-ui-design/market.html)
 
 ![Three design directions for a fictional ferry service](docs/web.png)
 
@@ -12,7 +14,7 @@ Codex uses its native image tool for draft screens, transparent PNGs, and edits.
 
 Share the product task, content, and visual identity across platforms. Adapt navigation, layout, and verification to each device. Use [the asset workflow](skills/product-ui-design/references/assets.md) to preserve the canvas and alignment when extracting objects, editing a region, or reusing a finished visual. Existing assets, local prototypes, and permitted image tools all fit the workflow.
 
-[Try the interactive example](https://yybscjh123.github.io/Banana2UI/produce/) · [Asset workflow](skills/product-ui-design/references/assets.md) · [Design sources and decisions](docs/design-sources.md)
+[Try the interactive example](https://yybscjh123.github.io/product-ui-design/produce/) · [Asset workflow](skills/product-ui-design/references/assets.md) · [Design sources and decisions](docs/design-sources.md)
 
 ![A transparent product illustration with live web controls](docs/produce.png)
 

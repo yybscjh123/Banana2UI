@@ -1,8 +1,10 @@
-# Banana2UI
+# Product UI Design
 
 **为网页、微信小程序和 App 做界面设计、素材、原型与实现验收。**
 
-[English](README.en.md) · [最新版安装包](https://github.com/yybscjh123/Banana2UI/releases/latest) · [Skill 源码](skills/product-ui-design/SKILL.md) · [网页三稿](https://yybscjh123.github.io/Banana2UI/review.html) · [小程序三稿](https://yybscjh123.github.io/Banana2UI/market.html)
+原项目名为 Banana2UI，现统一使用 Product UI Design。
+
+[English](README.en.md) · [最新版安装包](https://github.com/yybscjh123/product-ui-design/releases/latest) · [Skill 源码](skills/product-ui-design/SKILL.md) · [网页三稿](https://yybscjh123.github.io/product-ui-design/review.html) · [小程序三稿](https://yybscjh123.github.io/product-ui-design/market.html)
 
 > **你**　给社区菜市场做个微信小程序首页。用户晚上选菜，第二天早上自提。
 >
@@ -23,7 +25,7 @@
 - **共用品牌和素材，各端落地。** 网页检查响应式与键盘，小程序检查微信入口和导航，App 检查系统栏、返回、键盘和设备运行。可按任意组合出稿并选定同一个方向。
 - **素材可分层、对位和复用。** 先定母版，再提取可编辑的独立资产。按任务选择现有素材、本地原型或图像工具；本地检查能读取 Alpha、尺寸与偏移。
 
-[试试透明素材换底与加购](https://yybscjh123.github.io/Banana2UI/produce/) · [素材工作流](skills/product-ui-design/references/assets.md) · [设计方法与参考取舍](docs/design-sources.md)
+[试试透明素材换底与加购](https://yybscjh123.github.io/product-ui-design/produce/) · [素材工作流](skills/product-ui-design/references/assets.md) · [设计方法与参考取舍](docs/design-sources.md)
 
 ![青禾菜场可交互商品示例，番茄是独立透明图，名称、价格、数量和操作由网页实现](docs/produce.png)
 
@@ -94,7 +96,7 @@ node "$B" board examples/market
 
 ## 可选工具和验证范围
 
-[Studio](https://yybscjh123.github.io/Banana2UI/) 用于手动检查切片、图层、截图误差和代码导出。它独立于 Skill，日常对话无需打开。[运行说明与限制](docs/studio.md)
+[Studio](https://yybscjh123.github.io/product-ui-design/) 用于手动检查切片、图层、截图误差和代码导出。它独立于 Skill，日常对话无需打开。[运行说明与限制](docs/studio.md)
 
 - 网页示例 A 和 C 为 Antigravity 实际生成的原图，未返回确切图像模型。B 和三份小程序示例均为原创 HTML/CSS 渲染。示例时刻、菜价与服务均为虚构。
 - 已验证真实透明 PNG 合成、三种背景切换、数量与价格联动、六选三及复核记录。另验证了真实 Chromium 预览、选稿与跨进程恢复、代码导出和本地差异分析。Google API 使用模拟回复做契约测试，未用付费密钥验证。微信示例为浏览器视觉原型，未经过微信真机验收。

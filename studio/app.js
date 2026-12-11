@@ -341,7 +341,7 @@ $('export').onclick = () => {
   const url = URL.createObjectURL(zip(filesFor(doc, $('target').value)))
   const a = el('a')
   a.href = url
-  a.download = 'banana2ui-' + $('target').value + '.zip'
+  a.download = 'product-ui-design-' + $('target').value + '.zip'
   a.click()
   setTimeout(() => URL.revokeObjectURL(url), 30000)
 }

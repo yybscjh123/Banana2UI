@@ -24,7 +24,7 @@
 
 - [Adrian 的咖啡海报横测与茶饮品牌案例](https://x.com/i/article/2130916338944372736)报告同位三层导出及遮挡背景补全。复用母版、产品原件和画面准则，使活动图、周边图与界面一致。Alpha 相同比例不能证明轮廓或坐标相同。前端会对齐母版并核对产品标签。
 - [知识猫的拆件实验](https://x.com/i/article/2130700199471517697)记录角色部件相对原稿缩放不一致，另收集网页重打光与 Flow 点选编辑。取透图锚点和静态复合办法。法线、深度与 2.5D 动画可用于特定页面，先测配准、首屏和设备开销。
-- [Google Gemini 的 parallax Skill](https://github.com/google-gemini/demolab/tree/27dc19876c1fef740fbb01ca9b58ac01a5c2c75f/skills/nano-banana-parallax)提供可以查阅的实现。借用同画布三层、主体和文字分层、过渡边界截图、末行文字与短屏复查。Banana2UI 只在叙事需要时使用，分辨率和章节数随项目取舍。
+- [Google Gemini 的 parallax Skill](https://github.com/google-gemini/demolab/tree/27dc19876c1fef740fbb01ca9b58ac01a5c2c75f/skills/nano-banana-parallax)提供可以查阅的实现。借用同画布三层、主体和文字分层、过渡边界截图、末行文字与短屏复查。Product UI Design 只在叙事需要时使用，分辨率和章节数随项目取舍。
 - [AYi 的提示词整理](https://x.com/i/article/2130546846644744192)可作为中文速查。属于对官方指南的转述，具体参数仍按 Google API 核对。
 - [Tobi 的品牌设计过程](https://x.com/i/article/2130403526232997888)从业务差异推出品牌规则和场景应用。可将批准的视觉母版、标记原件、字体与留白规则作为一份项目内品牌参考，再在网页、微信和 App 的实际插槽验证。
 
